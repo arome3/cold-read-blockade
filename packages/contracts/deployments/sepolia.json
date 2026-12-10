@@ -1,0 +1,76 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0xFb89f61bB2CC3D0954BCBeE3676cfa1Df1Edd986",
+  "at": "2026-11-19T10:02:32.227Z",
+  "contracts": {
+    "TableSetup": {
+      "address": "0x0e1D6fba59a190606fE96EB8268DE73CCDB63BEA",
+      "gas": 14156622,
+      "block": 12167721
+    },
+    "TableMoves": {
+      "address": "0x73c2416FDCEe56Fc63A67d038537762D70B18A2a",
+      "gas": 15782257,
+      "block": 12167722
+    },
+    "TableExtras": {
+      "address": "0x69fa39e3487cB7a05668895a610917df13D27555",
+      "gas": 15997920,
+      "block": 12167723
+    },
+    "TableSettle": {
+      "address": "0xA105C843678D091988c9BDBF6D2c45dB468CbEf7",
+      "gas": 11948489,
+      "block": 12167724
+    },
+    "BlockadeTable": {
+      "address": "0xfDAaba7f5b2d89A5cB5195CAB65FfC9808d3526d",
+      "gas": 29548065,
+      "block": 12167725
+    },
+    "TableFactory": {
+      "address": "0xb37D5689dE80b656106143d5bBFfD87d1826c92c",
+      "gas": 2887750,
+      "block": 12167726
+    },
+    "Salvage": {
+      "address": "0x86273Db460a489e431D174a5296cF94BC925fffd",
+      "gas": 15226449,
+      "block": 12167727
+    },
+    "Market": {
+      "address": "0xfC381003c82718E9fd33EfFd8496642294dBecA2",
+      "gas": 11093462,
+      "block": 12167729
+    },
+    "Lobby": {
+      "address": "0xEb4F6BC1A644fc5Fd57569d982129621C623AA18",
+      "gas": 17504354,
+      "block": 12167730
+    },
+    "Arena": {
+      "address": "0xcFD4367788FC634B34f27d8859000EA245E4232d",
+      "gas": 10171052,
+      "block": 12167732
+    },
+    "Ladder": {
+      "address": "0x05Dec22F1E46D7e39010b2Fc75D46CeeBC38a697",
+      "gas": 4333554,
+      "block": 12167733
+    },
+    "VoyageBook": {
+      "address": "0x7D589FE5226562d0c72D658A5B3EaD1d580a6Ed8",
+      "gas": 1935221,
+      "block": 12280806
+    }
+  },
+  "stakeToken": "0x4E7B06D78965594eB5EF5414c357ca21E1554491",
+  "seats": [
+    "0x1Ec62ba8a9AD3d2701bb0e29BCCBB665b6D5e4a7",
+    "0x35ac36a95EaeF51B8701054c8cA0F5cD5d020c1A",
+    "0xe06Bd649076e282753F8C33c7b55068d785C8479",
+    "0x1FE3d6862A633147daB417dC6E9068b6f99D3285"
+  ],
+  "dcap": "0x95175096a9B74165BE0ac84260cc14Fc1c0EF5FF"
+}

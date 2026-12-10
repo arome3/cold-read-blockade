@@ -1,0 +1,6 @@
+seat 0 win rate against two of each rival, 800 tables each (chance alone: 33.3%)
+rival     deaf    naive  learned
+clerk     13.1% (0 tell calls, 0% caught; lies 17% of bids)   14.5% (649 tell calls, 75% caught; lies 17% of bids)   14.5% (649 tell calls, 75% caught; lies 17% of bids)
+fence     19.8% (0 tell calls, 0% caught; lies 38% of bids)   19.3% (795 tell calls, 74% caught; lies 38% of bids)   19.3% (795 tell calls, 74% caught; lies 38% of bids)
+colonel   21.4% (0 tell calls, 0% caught; lies 28% of bids)   16.5% (704 tell calls, 35% caught; lies 27% of bids)   21.4% (0 tell calls, 0% caught; lies 28% of bids)
+runner    16.9% (0 tell calls, 0% caught; lies 30% of bids)    8.6% (943 tell calls, 11% caught; lies 29% of bids)   15.8% (652 tell calls, 62% caught; lies 30% of bids)

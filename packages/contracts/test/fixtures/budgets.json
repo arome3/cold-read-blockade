@@ -1,0 +1,107 @@
+{
+  "preset secrets": {
+    "gas": 3315363,
+    "hcu": 434000,
+    "depth": 31000
+  },
+  "join": {
+    "gas": 8285213,
+    "hcu": 4529712,
+    "depth": 532900
+  },
+  "start (3 seats)": {
+    "gas": 1151764,
+    "hcu": 440192,
+    "depth": 220000
+  },
+  "bid (opening)": {
+    "gas": 353200,
+    "hcu": 79000,
+    "depth": 79000
+  },
+  "ping": {
+    "gas": 2691455,
+    "hcu": 1215036,
+    "depth": 278932
+  },
+  "call with a move": {
+    "gas": 7969174,
+    "hcu": 4713256,
+    "depth": 1457998
+  },
+  "sweep (3 seats)": {
+    "gas": 5966732,
+    "hcu": 4112932,
+    "depth": 321000
+  },
+  "seal a side": {
+    "gas": 1227455,
+    "hcu": 107032,
+    "depth": 107000
+  },
+  "finalize": {
+    "gas": 360108,
+    "hcu": 0,
+    "depth": 0
+  },
+  "move first (running hot)": {
+    "gas": 8206634,
+    "hcu": 4780258,
+    "depth": 1532000
+  },
+  "call carrying the second move": {
+    "gas": 9179182,
+    "hcu": 5334292,
+    "depth": 1634998
+  },
+  "settle (judge one order)": {
+    "gas": 5351323,
+    "hcu": 3671104,
+    "depth": 593000
+  },
+  "record a settle": {
+    "gas": 266563,
+    "hcu": 0,
+    "depth": 0
+  },
+  "reveal secrets": {
+    "gas": 2982072,
+    "hcu": 0,
+    "depth": 0
+  },
+  "reveal moves": {
+    "gas": 2659599,
+    "hcu": 0,
+    "depth": 0
+  },
+  "start (4 seats)": {
+    "gas": 1198876,
+    "hcu": 440192,
+    "depth": 220000
+  },
+  "bid carrying the second move": {
+    "gas": 8478064,
+    "hcu": 5087262,
+    "depth": 1634998
+  },
+  "sweep (4 seats)": {
+    "gas": 8397932,
+    "hcu": 5523032,
+    "depth": 321000
+  },
+  "bid with a move": {
+    "gas": 7982786,
+    "hcu": 4688228,
+    "depth": 1457998
+  },
+  "start (2 seats)": {
+    "gas": 867237,
+    "hcu": 330160,
+    "depth": 220000
+  },
+  "sweep (2 seats)": {
+    "gas": 4865582,
+    "hcu": 2921932,
+    "depth": 283900
+  }
+}

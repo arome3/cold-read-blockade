@@ -1,0 +1,10 @@
+{
+  "name": "blockade-house",
+  "app_id": "7eecfd2aa1c1690255bc7654d48451e0dceed4c7",
+  "compose_hash": "5bcbaec311a3e6236aa3079b88e7fecf7f3a54106bec66a7a01c1afbe28f64fe",
+  "policy_hash": "0xd728971e0ddc68c4aac2d275f3cc453dc90e5c37902a25649fdf186009278e3d",
+  "bundle_sha256": "2ef8b2929eb603e2401cbf9bd77cfc927e9c554cf9ed1949911e10222fd3559c",
+  "vm_uuid": "2ddd7d3b-d041-471c-8883-3eaedec14aba",
+  "node": "prod5",
+  "at": "2026-12-10T12:08:31.446Z"
+}

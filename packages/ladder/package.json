@@ -1,0 +1,12 @@
+{
+  "name": "@blockade/ladder",
+  "version": "0.1.0",
+  "private": true,
+  "description": "The ranked ladder's published rules: finished ranked tables to OpenSkill ratings, from public chain data",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "openskill": "5.0.1",
+    "viem": "2.38.0"
+  }
+}

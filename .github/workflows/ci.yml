@@ -1,0 +1,25 @@
+name: ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Engine rules, chain view and fuzzing (400 random tables)
+        run: npm run test -w @blockade/engine
+      - name: Contracts on the FHEVM mock (differential traces, edge cases, bots, economy, Arena, Ladder, confidentiality, fuzz)
+        run: npm run test -w @blockade/contracts
+      - name: Cost budgets (Sepolia caps and committed budgets)
+        run: npm run test:budget -w @blockade/contracts
+      - name: Builds (house bot bundle, web client)
+        run: |
+          npm run build -w @blockade/housebot
+          npm run build -w @blockade/prototype

@@ -1,0 +1,18 @@
+node_modules
+dist
+*.log
+.DS_Store
+.env
+apps/housebot/dist/
+.env.*
+.dev.vars*
+
+# Local transfer snapshots
+*.tgz
+.sync/
+
+# Build / tool output
+.wrangler/
+packages/contracts/artifacts/
+packages/contracts/cache/
+packages/contracts/typechain-types/

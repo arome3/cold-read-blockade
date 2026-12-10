@@ -1,0 +1,9 @@
+{
+  "name": "blockade-housebot-image",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@zama-fhe/sdk": "3.8.0",
+    "viem": "2.38.0"
+  }
+}

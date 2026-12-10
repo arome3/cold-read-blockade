@@ -1,0 +1,26 @@
+{
+  "name": "cold-read-blockade",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Cold Read: Blockade \u2014 a bluffing game of hidden boats on Zama FHEVM",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "test": "npm run test -w @blockade/engine && npm run test -w @blockade/contracts",
+    "sim": "tsx tools/sim/sim.ts",
+    "dev": "npm run dev -w @blockade/prototype",
+    "build": "npm run build -w @blockade/prototype",
+    "test:engine": "npm run test -w @blockade/engine",
+    "test:contracts": "npm run test -w @blockade/contracts",
+    "traces": "tsx tools/traces/make.ts",
+    "test:budget": "npm run test:budget -w @blockade/contracts",
+    "ci": "npm run test -w @blockade/engine && npm run test -w @blockade/contracts && npm run test:budget -w @blockade/contracts && npm run build -w @blockade/housebot && npm run build -w @blockade/prototype"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "tsx": "^4.19.2",
+    "typescript": "^5.6.3"
+  }
+}
