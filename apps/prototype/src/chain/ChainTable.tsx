@@ -694,7 +694,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                     <>
                       <select value={pingTarget} onChange={(e) => setPingTarget(Number(e.target.value))}>{snap.seats.map((_, i) => i !== me.seat && <option key={i} value={i}>Seat {i + 1}</option>)}</select>
                       <select value={pingLane} onChange={(e) => setPingLane(Number(e.target.value))}>{LANES.map((l, i) => <option key={l} value={i}>{l}</option>)}</select>
-                      <button className="btn ghost small" onClick={() => run('Pinging…', async () => { play('ping'); const n = await me.ping(pingTarget, pingLane); add(`Your ping: seat ${pingTarget + 1} has ${n} boat(s) in ${LANES[pingLane]}`); })}>Ping · {snap.seats[me.seat].pingsLeft}</button>
+                      <button className="btn ghost small" disabled={!!busy} onClick={() => run('Pinging…', async () => { play('ping'); const n = await me.ping(pingTarget, pingLane); add(`Your ping: seat ${pingTarget + 1} has ${n} boat(s) in ${LANES[pingLane]}`); })}>Ping · {snap.seats[me.seat].pingsLeft}</button>
                     </>
                   )}
                   {queued.length > 0 && <button className="btn small ghost" onClick={() => setQueued([])}>Clear moves</button>}
@@ -708,7 +708,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                   <span className="cap">Seal a side, encrypted</span>
                   <div className="row">
                     {['Stay out', 'Back the bid', 'Back the call'].map((l, i) => (
-                      <button key={l} className={`btn small ${i === 0 ? 'ghost' : 'gold'}`} onClick={() => run('Sealing your side…', async () => { await me.sealSide(i); add(`You seal: ${l.toLowerCase()}`); })}>{l}</button>
+                      <button key={l} className={`btn small ${i === 0 ? 'ghost' : 'gold'}`} disabled={!!busy} onClick={() => run('Sealing your side…', async () => { await me.sealSide(i); add(`You seal: ${l.toLowerCase()}`); })}>{l}</button>
                     ))}
                   </div>
                 </div>
@@ -911,7 +911,9 @@ function Results({ snap, me, stakeGame }: { snap: Snap; me: SeatClient; stakeGam
         <button
           className="btn"
           id="pay-out"
+          disabled={pot === 'Paying out on Sepolia…'}
           onClick={async () => {
+            setPot('Paying out on Sepolia…');
             try {
               const ended = BigInt((await publicClient.readContract({ address: me.table, abi: TABLE_ABI, functionName: 'endedAt' } as any)) as any);
               const now = await publicClient.getBlockNumber();
@@ -924,7 +926,7 @@ function Results({ snap, me, stakeGame }: { snap: Snap; me: SeatClient; stakeGam
             }
           }}
         >
-          Pay out the pot
+          {pot === 'Paying out on Sepolia…' ? 'Paying out…' : 'Pay out the pot'}
         </button>
       )}
       {pot && <p>{pot}</p>}

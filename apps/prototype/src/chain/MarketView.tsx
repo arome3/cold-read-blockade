@@ -40,6 +40,7 @@ export default function MarketView({ onExit }: { onExit: () => void }) {
   const [lots, setLots] = useState<Lot[]>([]);
   const [bal, setBal] = useState<bigint | null>(null);
   const [busy, setBusy] = useState('');
+  const [busyLot, setBusyLot] = useState(-1);
   const [error, setError] = useState('');
   const [amount, setAmount] = useState<Record<number, string>>({});
   const [now, setNow] = useState(Date.now() / 1000);
@@ -154,12 +155,12 @@ export default function MarketView({ onExit }: { onExit: () => void }) {
                 {open && !l.mine && (
                   <div className="bid-box">
                     <input type="number" min={1} placeholder="Salvage" value={amount[l.id] ?? ''} onChange={(e) => setAmount({ ...amount, [l.id]: e.target.value })} />
-                    <button className="btn gold small" onClick={() => bid(l)} disabled={!!busy || !wallet}>Seal bid</button>
+                    <button className="btn gold small" onClick={() => { setBusyLot(l.id); bid(l); }} disabled={!!busy || !wallet}>{busy && busyLot === l.id ? 'Sealing…' : 'Seal bid'}</button>
                   </div>
                 )}
                 {open && l.mine && <p className="sealed-note">🔒 Your sealed bid is in. Only you can read it.</p>}
-                {!open && !l.settled && <button className="btn small" onClick={() => reveal(l)} disabled={!!busy || !wallet}>Open the result</button>}
-                {l.settled && l.mine && !won && !l.refunded && <button className="btn small" onClick={() => refund(l)} disabled={!!busy}>Take my bid back</button>}
+                {!open && !l.settled && <button className="btn small" onClick={() => { setBusyLot(l.id); reveal(l); }} disabled={!!busy || !wallet}>{busy && busyLot === l.id ? 'Opening…' : 'Open the result'}</button>}
+                {l.settled && l.mine && !won && !l.refunded && <button className="btn small" onClick={() => { setBusyLot(l.id); refund(l); }} disabled={!!busy}>{busy && busyLot === l.id ? 'Returning…' : 'Take my bid back'}</button>}
                 {l.settled && l.mine && !won && l.refunded && <p className="hint">Your bid was returned.</p>}
               </div>
             </div>

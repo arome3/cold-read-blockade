@@ -216,7 +216,7 @@ export default function VoyageView({ playerName, fleet, pace, showOdds, daily, o
             )}
             <p className="muted">Score {voyageScore(v)}.</p>
             <div className="row">
-              <button className="btn" id="record-voyage" disabled={!!chain && !/failed|not/.test(chain)} onClick={() => recordOnChain()}>Record this run on Sepolia</button>
+              <button className="btn" id="record-voyage" disabled={!!chain && !/failed|not/.test(chain)} onClick={() => recordOnChain()}>{chain === 'Recording on Sepolia…' ? 'Recording…' : 'Record this run on Sepolia'}</button>
               <button className="btn primary" onClick={() => { safeStore(KEY, null as unknown as Voyage); safeStore(KEY_T, null as unknown as VoyageTranscript); onExit(); }}>New voyage</button>
             </div>
             {chain && <p className="muted" id="record-status">{chain}</p>}

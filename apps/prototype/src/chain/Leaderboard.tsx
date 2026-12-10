@@ -81,7 +81,7 @@ export default function Leaderboard({ onExit, onWatch }: { onExit: () => void; o
               </tbody>
             </table>
             <div className="row">
-              <button className="btn gold small" id="recompute" onClick={() => recompute(f)}>Recompute from the chain</button>
+              <button className="btn gold small" id="recompute" onClick={() => recompute(f)} disabled={check === 'Recomputing from the chain…'}>{check === 'Recomputing from the chain…' ? 'Recomputing…' : 'Recompute from the chain'}</button>
               {check && <span>{check}</span>}
             </div>
             <details>
