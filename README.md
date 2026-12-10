@@ -12,7 +12,7 @@ Built for the Zama Developer Program, Mainnet Season 5: Confidential Gaming. Eve
 <!-- PITCH: replace with the video link once it is uploaded -->**Pitch video: coming soon** ·
 [Contracts](#contracts-on-sepolia) · [Tables played](#tables-played-on-sepolia) · [Security](docs/security.md)
 
-![A table against two attested house bots](docs/house-table.png)
+![The Fence gives a tell while he decides; your boats are lit, everything else is fog](docs/shot-table.jpg)
 
 ## The game in one minute
 
@@ -29,6 +29,15 @@ Built for the Zama Developer Program, Mainnet Season 5: Confidential Gaming. Eve
   secret orders (private goals scored at the end), crew tables with signals and whispers, and a clock.
 - When a table ends, anyone can **lift the fog**: every secret becomes publicly decryptable and the audit replays
   the whole table, recounting every sweep and checking every bot move.
+
+## Screens
+
+| | |
+| --- | --- |
+| ![Mara's first crossing: slip Dart out of column 4 before you call](docs/shot-tutorial.jpg) | ![A finished Sepolia table against two house bots in Intel TDX, replayed from chain](docs/shot-house-replay.jpg) |
+| **First crossing.** Mara teaches the whole game in one guided round: bid, read a tell, move in secret, call. | **A real Sepolia table, replayed.** Two house bots attested in Intel TDX; every caster line links to its transaction. |
+| ![The end of the replay: every sweep with its verdict and transaction, and Lift the fog](docs/shot-proof.jpg) | ![A quick table on a phone](docs/shot-phone.jpg) |
+| **The proof.** Each sweep was counted over encrypted boats; only PASS or SEIZED was opened. Lift the fog decrypts every secret. | **On a phone.** The whole game, gas sponsored, no wallet. |
 
 ## Play
 
