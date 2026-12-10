@@ -9,8 +9,9 @@ Built for the Zama Developer Program, Mainnet Season 5: Confidential Gaming. Eve
 
 **[▶ Play in the browser](https://cold-read-blockade.pages.dev)** (no wallet, gas is sponsored) ·
 **[Watch a finished Sepolia table](https://cold-read-blockade.pages.dev/?replay=0x05353EA7C138EEa63beccb8755ea8c362cE5EBAd)** ·
-<!-- PITCH: replace with the video link once it is uploaded -->**Pitch video: coming soon** ·
+**Pitch video: coming soon** ·
 [Contracts](#contracts-on-sepolia) · [Tables played](#tables-played-on-sepolia) · [Security](docs/security.md)
+<!-- PITCH: replace "Pitch video: coming soon" with the video link once it is uploaded -->
 
 ![The Fence gives a tell while he decides; your boats are lit, everything else is fog](docs/shot-table.jpg)
 
