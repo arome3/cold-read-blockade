@@ -894,11 +894,16 @@ function Results({ snap, me, stakeGame }: { snap: Snap; me: SeatClient; stakeGam
           className="btn gold"
           disabled={!!claimed}
           onClick={async () => {
-            await sendTx(me.w, SALVAGE, SALVAGE_ABI, 'claimTable', [me.table]);
-            setClaimed(`Claimed ${Math.max(0, snap.salvage[me.seat])} salvage into your confidential balance.`);
+            setClaimed('Claiming on Sepolia…');
+            try {
+              await sendTx(me.w, SALVAGE, SALVAGE_ABI, 'claimTable', [me.table]);
+              setClaimed(`Claimed ${Math.max(0, snap.salvage[me.seat])} salvage into your confidential balance.`);
+            } catch (e: any) {
+              setClaimed(/AlreadyClaimed|claimed/i.test(String(e?.message)) ? 'Already claimed.' : `Could not claim: ${String(e?.shortMessage ?? e?.message).slice(0, 120)}`);
+            }
           }}
         >
-          Claim your salvage
+          {claimed === 'Claiming on Sepolia…' ? 'Claiming…' : 'Claim your salvage'}
         </button>
       )}
       {claimed && <p>{claimed}</p>}
@@ -925,14 +930,21 @@ function Results({ snap, me, stakeGame }: { snap: Snap; me: SeatClient; stakeGam
       {pot && <p>{pot}</p>}
       <button
         className="btn ghost"
+        disabled={!!revealed}
         onClick={async () => {
-          await sendTx(me.w, me.table as Address, TABLE_ABI, 'revealSecrets', []);
-          const n = Number(await publicClient.readContract({ address: me.table, abi: TABLE_ABI, functionName: 'moveLogLength' } as any));
-          if (n) await sendTx(me.w, me.table as Address, TABLE_ABI, 'revealMoves', [0n, BigInt(n)]);
-          setRevealed(`Every boat, class, move, order, cove and reef of this table can now be decrypted by anyone (${n} move inputs).`);
+          setRevealed('Opening the secrets on Sepolia…');
+          try {
+            await sendTx(me.w, me.table as Address, TABLE_ABI, 'revealSecrets', []);
+            const n = Number(await publicClient.readContract({ address: me.table, abi: TABLE_ABI, functionName: 'moveLogLength' } as any));
+            if (n) await sendTx(me.w, me.table as Address, TABLE_ABI, 'revealMoves', [0n, BigInt(n)]);
+            setRevealed(`Every boat, class, move, order, cove and reef of this table can now be decrypted by anyone (${n} move inputs). Watch the replay to see them drawn.`);
+          } catch (e: any) {
+            setRevealed('');
+            setPot(`Could not lift the fog: ${String(e?.shortMessage ?? e?.message).slice(0, 120)}`);
+          }
         }}
       >
-        Lift the fog
+        {revealed === 'Opening the secrets on Sepolia…' ? 'Opening…' : 'Lift the fog'}
       </button>
       {revealed && <p>{revealed}</p>}
     </div>
