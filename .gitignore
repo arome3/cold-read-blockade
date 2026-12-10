@@ -16,3 +16,5 @@ apps/housebot/dist/
 packages/contracts/artifacts/
 packages/contracts/cache/
 packages/contracts/typechain-types/
+*.timestamp-*.mjs
+*.timestamp-*.mjs

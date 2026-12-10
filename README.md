@@ -120,6 +120,7 @@ bid, call, sealed side, verdict and settlement is a transaction on the table's E
 
 | Date | Table | Seats | How it ended |
 | --- | --- | --- | --- |
+| Dec 10, 2026 | [`0x9E40…7050`](https://sepolia.etherscan.io/address/0x9E40324BCcD7AF0cE6489e5612AE9a143bBb7050) | A player, the Clerk, the Fence (bots in the browser), played from the live site | Opened by the Lobby contract. 5 verdicts (3 pass, 2 seized); the player out, then the Fence; the Clerk wins |
 | Dec 10, 2026 | [`0x5350…74e0`](https://sepolia.etherscan.io/address/0x53507F9Dbadc725dA8997c8e9EF6a7aDDD2374e0) | Ranked (opened by the Ladder contract): a player and the two house bots | 4 verdicts, all seized; the player out, then the Fence; the house Colonel wins. Counts toward the daily ladder |
 | Dec 10, 2026 | [`0x0535…EBAd`](https://sepolia.etherscan.io/address/0x05353EA7C138EEa63beccb8755ea8c362cE5EBAd) | A player and two house bots (the Colonel, the Fence) running in an Intel TDX machine, attested on chain | Opened by the Lobby contract. 5 verdicts (2 pass, 3 seized); the player out, then the Fence; the house Colonel wins |
 | Dec 10, 2026 | [`0xC9ad…b55A`](https://sepolia.etherscan.io/address/0xC9ad45E4581385F19Ad6a6be146514E619FDb55A) | A player, the Clerk, the Fence (bots in the browser) | Opened by the Lobby contract (fair by contract). 5 verdicts, all seized; the player out, then the Clerk; the Fence wins |
@@ -127,7 +128,7 @@ bid, call, sealed side, verdict and settlement is a transaction on the table's E
 | Dec 9, 2026 | [`0xd81e…4686`](https://sepolia.etherscan.io/address/0xd81eed90B9C014B80B292bcfe6c747c0586A4686) | A player, the Clerk, the Fence (bots in the browser) | 4 verdicts, all seized; the Fence out, then seat 1; the Clerk wins |
 | Dec 9, 2026 | [`0x5873…74d5`](https://sepolia.etherscan.io/address/0x5873e17E0399871C87d5CDCF9c7Fb6c18e4374d5) | A player, the Clerk, the Fence (bots in the browser) | 4 verdicts (2 pass, 2 seized); the Fence out, then seat 1; the Clerk wins |
 
-All five are saved in `apps/prototype/public/replays`; the first (the house table) plays back from the main menu (Watch, "Replay a
+All of them are saved in `apps/prototype/public/replays`; the house table (`0x0535…EBAd`) plays back from the main menu (Watch, "Replay a
 finished Sepolia table"), every line linked to its transaction.
 
 ## Contracts on Sepolia
