@@ -16,6 +16,7 @@ export function setMuted(m: boolean) {
   muted = m;
   ambienceMuted(m);
   applyMusic();
+  if (m) stopVoice();
   try {
     localStorage.setItem('blockade.muted', m ? '1' : '0');
   } catch {}
@@ -353,4 +354,26 @@ export function unlockAudio() {
   unlocked = true;
   startAmbience();
   applyMusic();
+}
+
+/** Mara's voice (ElevenLabs text to speech, in public/voice). One line at a time; a new line cuts the old one. */
+let voice: HTMLAudioElement | null = null;
+export function stopVoice() {
+  if (voice) {
+    voice.pause();
+    voice.onended = null;
+    voice = null;
+  }
+}
+export function speak(name: string): Promise<void> {
+  stopVoice();
+  if (muted || typeof window === 'undefined') return Promise.resolve();
+  const base = (import.meta as any).env?.BASE_URL ?? '/';
+  const a = new Audio(`${base}voice/${name}.mp3`);
+  a.volume = 0.95;
+  voice = a;
+  return new Promise((done) => {
+    a.onended = () => done();
+    a.play().catch(() => done());
+  });
 }

@@ -29,7 +29,7 @@ import {
 } from '@blockade/engine';
 import Chart, { Marker, previewPos, reachable } from './Chart';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait, Reaction, preloadTells } from './art';
-import { play } from './sound';
+import { play, speak, stopVoice } from './sound';
 import { flyChip } from './motion';
 import { useWorldScene, world } from './worldState';
 import { CLASS_GLYPH, PACES, Pace, SEAT_COLORS, caseFile, cipher, lastHeat, movesOf, safeStore } from './lib';
@@ -271,6 +271,21 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
     if (tut === 5 && !overlay && t.events.some((e) => e.type === 'verdict')) setTut(6);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tut, t, queued.length, overlay]);
+  // Mara reads each lesson step aloud; leaving the table or the lesson stops her
+  const VOICE = ['intro', 'fog', 'bid', 'read', 'move', 'call', 'word'];
+  const tutRef = useRef(tut);
+  tutRef.current = tut;
+  useEffect(() => {
+    if (tut === null) {
+      stopVoice();
+      return;
+    }
+    if (tut === 5 && skippedMove) speak('skipped');
+    else if (tut === 6 && t.events.some((e) => e.type === 'find' && e.seat === me)) speak('word').then(() => { if (tutRef.current === 6) speak('cove'); });
+    else speak(VOICE[tut]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tut, skippedMove]);
+  useEffect(() => () => stopVoice(), []);
   const endTutorial = () => {
     setTut(null);
     safeStore('blockade.tutored', true);
@@ -510,6 +525,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
     if (seen.includes(tipKey)) return;
     safeStore('blockade.tips', [...seen, tipKey]);
     setTip(TIPS[tipKey]);
+    speak(`tip-${tipKey}`);
     const id = window.setTimeout(() => setTip(null), 11000);
     timers.current.push(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
