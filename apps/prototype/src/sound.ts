@@ -15,6 +15,7 @@ export const isMuted = () => muted;
 export function setMuted(m: boolean) {
   muted = m;
   ambienceMuted(m);
+  applyMusic();
   try {
     localStorage.setItem('blockade.muted', m ? '1' : '0');
   } catch {}
@@ -283,4 +284,74 @@ export function startAmbience() {
 }
 export function ambienceMuted(m: boolean) {
   if (amb) amb.g.gain.value = m ? 0 : 0.14;
+}
+
+/** The menu theme (ElevenLabs Music, looped). Browsers only allow sound after a gesture, so it waits for the first
+ *  click or key, then plays on the title and main menu and fades out when a table or any other screen opens. */
+let unlocked = false;
+let wantMusic = false;
+let theme: Promise<AudioBuffer | null> | null = null;
+let music: { g: GainNode; src: AudioBufferSourceNode | null; stopAt: number | null } | null = null;
+const MUSIC_LEVEL = 0.32;
+function loadTheme(a: AudioContext) {
+  if (!theme) {
+    const base = (import.meta as any).env?.BASE_URL ?? '/';
+    theme = fetch(`${base}sfx/theme.mp3`)
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .then((ab) => (ab ? a.decodeAudioData(ab) : null))
+      .catch(() => null);
+  }
+  return theme;
+}
+function applyMusic() {
+  if (!unlocked || typeof window === 'undefined') return;
+  try {
+    const a = ac();
+    if (!music) {
+      const g = a.createGain();
+      g.gain.value = 0;
+      g.connect(a.destination);
+      music = { g, src: null, stopAt: null };
+    }
+    const m = music;
+    const now = a.currentTime;
+    m.g.gain.cancelScheduledValues(now);
+    m.g.gain.setValueAtTime(m.g.gain.value, now);
+    if (wantMusic && !muted) {
+      if (m.stopAt !== null) {
+        clearTimeout(m.stopAt);
+        m.stopAt = null;
+      }
+      m.g.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 2);
+      if (!m.src)
+        loadTheme(a).then((b) => {
+          if (!b || m.src || !wantMusic) return;
+          const src = a.createBufferSource();
+          src.buffer = b;
+          src.loop = true;
+          src.connect(m.g);
+          src.start();
+          m.src = src;
+        });
+    } else {
+      m.g.gain.linearRampToValueAtTime(0, now + 1.4);
+      if (m.src && m.stopAt === null)
+        m.stopAt = window.setTimeout(() => {
+          try { m.src?.stop(); } catch {}
+          m.src = null;
+          m.stopAt = null;
+        }, 1600);
+    }
+  } catch {}
+}
+export function setMusic(on: boolean) {
+  wantMusic = on;
+  applyMusic();
+}
+/** Call on the first user gesture: starts the sea and, if wanted, the theme. */
+export function unlockAudio() {
+  if (unlocked) return;
+  unlocked = true;
+  startAmbience();
+  applyMusic();
 }

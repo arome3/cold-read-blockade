@@ -8,7 +8,7 @@ import Watch, { REPLAY_TABLE } from './chain/Watch';
 import World from './World';
 import { BoatArt, CardArt, Corners } from './art';
 import { publicClient } from './chain/fhe';
-import { isMuted, play, setMuted, startAmbience } from './sound';
+import { isMuted, play, setMuted, setMusic, startAmbience, unlockAudio } from './sound';
 import { type Pose, world } from './worldState';
 import TableView, { TablePlanLite } from './TableView';
 import VoyageView from './VoyageView';
@@ -155,6 +155,19 @@ export default function App() {
   const startCrew = () => { setPlan(crewPlan(fleet, name)); go('crew'); };
   const startLearn = () => { setPlan(tutorialPlan(name)); go('learn'); };
 
+  // the menu theme plays on the title and the main menu only; sound starts on the first click or key
+  useEffect(() => {
+    setMusic(intro || screen === 'home');
+  }, [screen, intro]);
+  useEffect(() => {
+    const first = () => unlockAudio();
+    window.addEventListener('pointerdown', first, { once: true });
+    window.addEventListener('keydown', first, { once: true });
+    return () => {
+      window.removeEventListener('pointerdown', first);
+      window.removeEventListener('keydown', first);
+    };
+  }, []);
   useEffect(() => {
     const POSE: Record<Screen, Pose> = { home: 'home', learn: 'table', quick: 'table', crew: 'table', voyage: 'voyage', daily: 'voyage', rules: 'rules', chain: 'play', ladder: 'ladder', watch: 'watch', market: 'market', logbook: 'logbook', fleet: 'fleet' };
     world.set({ pose: intro ? 'title' : POSE[screen] });
