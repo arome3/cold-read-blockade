@@ -293,14 +293,13 @@ let wantMusic = false;
 let theme: Promise<AudioBuffer | null> | null = null;
 let music: { g: GainNode; src: AudioBufferSourceNode | null; stopAt: number | null } | null = null;
 const MUSIC_LEVEL = 0.32;
+// fetched as soon as the page loads, so the first click only has to decode it
+const themeRaw: Promise<ArrayBuffer | null> =
+  typeof window !== 'undefined' && typeof fetch !== 'undefined'
+    ? fetch(`${(import.meta as any).env?.BASE_URL ?? '/'}sfx/theme.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null)
+    : Promise.resolve(null);
 function loadTheme(a: AudioContext) {
-  if (!theme) {
-    const base = (import.meta as any).env?.BASE_URL ?? '/';
-    theme = fetch(`${base}sfx/theme.mp3`)
-      .then((r) => (r.ok ? r.arrayBuffer() : null))
-      .then((ab) => (ab ? a.decodeAudioData(ab) : null))
-      .catch(() => null);
-  }
+  if (!theme) theme = themeRaw.then((ab) => (ab ? a.decodeAudioData(ab) : null)).catch(() => null);
   return theme;
 }
 function applyMusic() {
@@ -322,7 +321,7 @@ function applyMusic() {
         clearTimeout(m.stopAt);
         m.stopAt = null;
       }
-      m.g.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 2);
+      m.g.gain.linearRampToValueAtTime(MUSIC_LEVEL, now + 0.6);
       if (!m.src)
         loadTheme(a).then((b) => {
           if (!b || m.src || !wantMusic) return;
