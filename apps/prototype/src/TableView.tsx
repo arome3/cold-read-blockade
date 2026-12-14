@@ -29,7 +29,7 @@ import {
 } from '@blockade/engine';
 import Chart, { Marker, previewPos, reachable } from './Chart';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait, Reaction, preloadTells } from './art';
-import { play, speak, stopVoice } from './sound';
+import { play, setVoiceOn, speak, stopVoice, useMara } from './sound';
 import { flyChip } from './motion';
 import { useWorldScene, world } from './worldState';
 import { CLASS_GLYPH, PACES, Pace, SEAT_COLORS, caseFile, cipher, lastHeat, movesOf, safeStore } from './lib';
@@ -271,18 +271,23 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
     if (tut === 5 && !overlay && t.events.some((e) => e.type === 'verdict')) setTut(6);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tut, t, queued.length, overlay]);
-  // Mara reads each lesson step aloud; leaving the table or the lesson stops her
+  // Mara can read each lesson step aloud: off until the player presses play, then on for each new step until stopped
   const VOICE = ['intro', 'fog', 'bid', 'read', 'move', 'call', 'word'];
   const tutRef = useRef(tut);
   tutRef.current = tut;
+  const mara = useMara();
+  const sayStep = (force = false) => {
+    if (tut === null) return;
+    if (tut === 5 && skippedMove) speak('skipped', force);
+    else if (tut === 6 && t.events.some((e) => e.type === 'find' && e.seat === me)) speak('word', force).then(() => { if (tutRef.current === 6 && mara.on) speak('cove'); });
+    else speak(VOICE[tut], force);
+  };
   useEffect(() => {
     if (tut === null) {
       stopVoice();
       return;
     }
-    if (tut === 5 && skippedMove) speak('skipped');
-    else if (tut === 6 && t.events.some((e) => e.type === 'find' && e.seat === me)) speak('word').then(() => { if (tutRef.current === 6) speak('cove'); });
-    else speak(VOICE[tut]);
+    sayStep();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [tut, skippedMove]);
   useEffect(() => () => stopVoice(), []);
@@ -828,6 +833,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
               {tut === 6 && t.events.some((e) => e.type === 'find' && e.seat === me) && ' And Dart found a cove on the way. Only you know it is there.'}
             </p>
             <div className="coach-acts">
+              <button className="btn ghost small mara-voice" onClick={() => { if (mara.speaking) { setVoiceOn(false); } else { setVoiceOn(true); sayStep(true); } }} aria-label={mara.speaking ? 'Stop Mara' : 'Hear Mara'}>{mara.speaking ? '■ Stop' : '▶ Hear Mara'}</button>
               {step.next && <button className="btn gold small" onClick={() => (tut === TUTORIAL.length - 1 ? endTutorial() : setTut((x) => (x ?? 0) + 1))}>{step.next} →</button>}
               {tut === 4 && <button className="btn ghost small" onClick={() => { setSkippedMove(true); setTut(5); }}>Skip the move</button>}
               {tut !== TUTORIAL.length - 1 && <button className="coach-skip" onClick={endTutorial}>Skip the lesson</button>}

@@ -1,7 +1,7 @@
 // Table sounds: recorded effects (made with ElevenLabs, in public/sfx) for the big moments, and small
 // sounds made on the fly with Web Audio for the interface. Until a recording has loaded, its cue falls back
 // to the synthesised version, so nothing is ever silent.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 let ctx: AudioContext | null = null;
 let muted = (() => {
@@ -356,24 +356,71 @@ export function unlockAudio() {
   applyMusic();
 }
 
-/** Mara's voice (ElevenLabs text to speech, in public/voice). One line at a time; a new line cuts the old one. */
+/** Mara's voice (ElevenLabs text to speech, in public/voice). Off until the player presses play in her panel;
+ *  after that she reads each new step until the player stops her. One line at a time; a new line cuts the old one. */
 let voice: HTMLAudioElement | null = null;
+let voiceOn = (() => {
+  try {
+    return localStorage.getItem('blockade.voice') === '1';
+  } catch {
+    return false;
+  }
+})();
+let speaking = false;
+const voiceSubs = new Set<() => void>();
+const notify = () => voiceSubs.forEach((f) => f());
+export const isVoiceOn = () => voiceOn;
+export function setVoiceOn(on: boolean) {
+  voiceOn = on;
+  try {
+    localStorage.setItem('blockade.voice', on ? '1' : '0');
+  } catch {}
+  if (!on) stopVoice();
+  notify();
+}
 export function stopVoice() {
   if (voice) {
     voice.pause();
     voice.onended = null;
     voice = null;
   }
+  if (speaking) {
+    speaking = false;
+    notify();
+  }
 }
-export function speak(name: string): Promise<void> {
+/** Speak a line. Only when the player has switched Mara on (or force, for the play button itself). */
+export function speak(name: string, force = false): Promise<void> {
   stopVoice();
-  if (muted || typeof window === 'undefined') return Promise.resolve();
+  if ((!voiceOn && !force) || muted || typeof window === 'undefined') return Promise.resolve();
   const base = (import.meta as any).env?.BASE_URL ?? '/';
   const a = new Audio(`${base}voice/${name}.mp3`);
   a.volume = 0.95;
   voice = a;
+  speaking = true;
+  notify();
   return new Promise((done) => {
-    a.onended = () => done();
-    a.play().catch(() => done());
+    const end = () => {
+      if (voice === a) {
+        voice = null;
+        speaking = false;
+        notify();
+      }
+      done();
+    };
+    a.onended = end;
+    a.play().catch(end);
   });
+}
+/** Whether Mara is talking right now, and whether she is switched on, for her play/stop button. */
+export function useMara() {
+  const [, bump] = useState(0);
+  useEffect(() => {
+    const f = () => bump((n) => n + 1);
+    voiceSubs.add(f);
+    return () => {
+      voiceSubs.delete(f);
+    };
+  }, []);
+  return { speaking, on: voiceOn };
 }
