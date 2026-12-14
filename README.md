@@ -1,5 +1,7 @@
 # Cold Read: Blockade
 
+![Cold Read: Blockade. The Colonel, the Fence and the Runner at the table while the patrol's searchlight sweeps the strait](docs/cover.jpg)
+
 **A bluffing game of hidden boats, played on Zama's FHEVM.** Every boat in the strait is encrypted on chain. Players
 bid on how many hulls sit in a lane; a call sends the patrol to count every hidden hull, and the only thing anyone
 learns is one word: **PASS** or **SEIZED**. Nobody, not the other players, not the server, not us, ever sees the
@@ -210,4 +212,6 @@ Abraham Arome Onoja ([@arome3](https://github.com/arome3)), CTO of NatQuest, Abu
 
 ## Art credits
 
-Character portraits, boat-card art, the horizon painting and the brass UI kit were generated with Kling AI (Gemini 3 Pro Image). The 3D boat models were generated from that art with Tripo AI. The rivals' calm and nervous tell clips were animated from the portraits with Kling AI (Kling 2.5) and loop by playing forward then back.
+Character portraits, boat-card art, the horizon painting and the brass UI kit were generated with Kling AI (Gemini 3 Pro Image). The 3D boat models were generated from that art with Tripo AI. The rivals' calm and nervous tell clips were animated from the portraits with Kling AI (Kling 2.5) and loop by playing forward then back. The cover image was made with Nano Banana in Gemini from the game's own portraits and boat art.
+
+The table sounds (chips on the bid, the foghorn on a call, the bell for a clean sweep, the klaxon for a seizure, flares, sonar pings, heartbeats on a nervous tell and the night sea under every table) were made with ElevenLabs Sound Effects and live in `apps/prototype/public/sfx`. The menu clicks are still synthesised in the browser, and every recorded cue falls back to a synthesised one until it has loaded.

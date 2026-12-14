@@ -1,4 +1,6 @@
-// Sounds made on the fly with Web Audio (no files): bids, calls, the patrol's verdict, flares and pings.
+// Table sounds: recorded effects (made with ElevenLabs, in public/sfx) for the big moments, and small
+// sounds made on the fly with Web Audio for the interface. Until a recording has loaded, its cue falls back
+// to the synthesised version, so nothing is ever silent.
 import { useEffect, useRef } from 'react';
 
 let ctx: AudioContext | null = null;
@@ -45,10 +47,48 @@ function ac() {
     send.connect(verb).connect(comp);
     bus = comp;
     wet = send;
+    decodeSamples(ctx);
   }
   if (ctx.state === 'suspended') ctx.resume().catch(() => {});
   return ctx;
 }
+/** Recorded cues. Fetched when the page loads, decoded once there is an audio context. */
+const RECORDED = { bid: 0.9, call: 0.7, pass: 0.75, seized: 0.75, flare: 0.65, ping: 0.6, out: 0.75, impact: 0.8, heart: 0.85, whoosh: 0.55 } as const;
+type Recorded = keyof typeof RECORDED;
+const raw: Record<string, Promise<ArrayBuffer | null>> = {};
+const buffers: Record<string, AudioBuffer> = {};
+if (typeof window !== 'undefined' && typeof fetch !== 'undefined') {
+  const base = (import.meta as any).env?.BASE_URL ?? '/';
+  for (const n of [...Object.keys(RECORDED), 'sea'])
+    raw[n] = fetch(`${base}sfx/${n}.mp3`).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
+}
+let decoding = false;
+function decodeSamples(a: AudioContext) {
+  if (decoding) return;
+  decoding = true;
+  for (const [n, p] of Object.entries(raw))
+    p.then((ab) => (ab ? a.decodeAudioData(ab) : null))
+      .then((b) => {
+        if (!b) return;
+        buffers[n] = b;
+        if (n === 'sea') seaReady();
+      })
+      .catch(() => {});
+}
+/** Play a recorded cue if it has loaded. Returns false so the caller can fall back to the synth. */
+function recorded(n: Recorded) {
+  const b = buffers[n];
+  if (!b || !ctx) return false;
+  const s = ctx.createBufferSource();
+  s.buffer = b;
+  const g = ctx.createGain();
+  g.gain.value = RECORDED[n];
+  s.connect(g);
+  out(g, 0.15);
+  s.start();
+  return true;
+}
+
 /** Where a voice goes: the dry bus, plus some of it to the room. */
 function out(g: AudioNode, room = 0.5) {
   g.connect(bus!);
@@ -130,6 +170,8 @@ export type Cue = 'bid' | 'call' | 'pass' | 'seized' | 'flare' | 'ping' | 'out' 
 export function play(cue: Cue) {
   if (muted || typeof window === 'undefined') return;
   try {
+    ac();
+    if (cue in RECORDED && recorded(cue as Recorded)) return;
     switch (cue) {
       case 'bid': noise(0.09, 0.22, 900, 160, 0.3); tone(110, 0.18, 'sine', 0.22, 0, 70, 0.3); tone(880, 0.05, 'triangle', 0.03, 0.01); break;
       case 'move': noise(0.5, 0.05, 400, 1200, 0.5); tone(180, 0.2, 'sine', 0.05, 0, 140); break;
@@ -171,11 +213,39 @@ export function useEventSounds(events: { type: string; pass?: boolean }[] | unde
 }
 
 /** The sea at night: filtered noise for surf and a slow wind, felt more than heard. Starts on the first gesture. */
-let amb: { g: GainNode } | null = null;
+let amb: { g: GainNode; stop: () => void; sea: boolean } | null = null;
+/** The recorded sea, looped. Replaces the generated surf as soon as it has loaded. */
+function playSea(a: AudioContext, g: GainNode) {
+  const src = a.createBufferSource();
+  src.buffer = buffers.sea;
+  src.loop = true;
+  const lvl = a.createGain();
+  lvl.gain.setValueAtTime(0.0001, a.currentTime);
+  lvl.gain.exponentialRampToValueAtTime(3, a.currentTime + 2.5);
+  src.connect(lvl).connect(g);
+  src.start();
+  return () => {
+    try { src.stop(); } catch {}
+  };
+}
+function seaReady() {
+  if (!amb || amb.sea || !ctx) return;
+  const old = amb.stop;
+  amb.stop = playSea(ctx, amb.g);
+  amb.sea = true;
+  setTimeout(old, 2500);
+}
 export function startAmbience() {
   if (amb || typeof window === 'undefined') return;
   try {
     const a = ac();
+    const g0 = a.createGain();
+    g0.gain.value = muted ? 0 : 0.14;
+    g0.connect(a.destination); // ambience skips the compressor so hits never duck it
+    if (buffers.sea) {
+      amb = { g: g0, stop: playSea(a, g0), sea: true };
+      return;
+    }
     const len = a.sampleRate * 4;
     const b = a.createBuffer(2, len, a.sampleRate);
     for (let ch = 0; ch < 2; ch++) {
@@ -199,12 +269,16 @@ export function startAmbience() {
     const lfoG = a.createGain();
     lfoG.gain.value = 0.35;
     lfo.connect(lfoG).connect(swell.gain);
-    const g = a.createGain();
-    g.gain.value = muted ? 0 : 0.14;
-    src.connect(lp).connect(swell).connect(g).connect(a.destination); // ambience skips the compressor so hits never duck it
+    src.connect(lp).connect(swell).connect(g0);
     src.start();
     lfo.start();
-    amb = { g };
+    amb = {
+      g: g0,
+      sea: false,
+      stop: () => {
+        try { src.stop(); lfo.stop(); } catch {}
+      },
+    };
   } catch {}
 }
 export function ambienceMuted(m: boolean) {
