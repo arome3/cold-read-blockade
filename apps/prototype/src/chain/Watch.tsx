@@ -29,6 +29,10 @@ export default function Watch({ table, onExit, replay = false }: { table: Addres
 
   // replay: the saved log is played back event by event; the board shows what had happened up to that point
   const [step, setStep] = useState(0);
+  const [speed, setSpeed] = useState(() => {
+    const v = Number(new URLSearchParams(location.search).get('speed'));
+    return [1, 2, 4].includes(v) ? v : 1;
+  });
   const [played, setPlayed] = useState('');
   const [seatsMeta, setSeatsMeta] = useState<{ name: string; who?: string }[]>([]);
   useEffect(() => {
@@ -55,9 +59,9 @@ export default function Watch({ table, onExit, replay = false }: { table: Addres
     if (!replay || !snap || step >= all.length) return;
     const e = all[step];
     const wait = step === 0 ? 1500 : e.type === 'verdict' ? 3400 : e.type === 'call' ? 2200 : e.type === 'bid' ? 1500 : 700;
-    const id = setTimeout(() => setStep((x) => x + 1), wait);
+    const id = setTimeout(() => setStep((x) => x + 1), wait / speed);
     return () => clearTimeout(id);
-  }, [replay, snap, step]);
+  }, [replay, snap, step, speed]);
 
   useEffect(() => {
     if (replay) return;
@@ -159,6 +163,7 @@ export default function Watch({ table, onExit, replay = false }: { table: Addres
         })()}
         <div className="b-turn">
           <button className="b-leave" onClick={() => { setMuted(!muted); setM(!muted); }}>{muted ? 'Sound off' : 'Sound on'}</button>
+          {replay && <button className="b-leave" title="Replay speed" onClick={() => setSpeed((x) => (x === 1 ? 2 : x === 2 ? 4 : 1))}>Speed {speed}×</button>}
           <button className="b-leave" onClick={() => navigator.clipboard?.writeText(location.href)}>Copy link</button>
         </div>
       </header>
