@@ -654,7 +654,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
 
           <footer className="b-bottom">
             <div className="hint-line">
-              {snap.phase === 'finished' ? '' : canMove ? (sel3d !== null ? 'Pick a glowing cell.' : 'Tap one of your boats to move it with your bid or call.') : 'Your boats are lit. Everything else is encrypted.'}
+              {snap.phase === 'finished' ? '' : canMove ? (sel3d !== null ? 'Pick a glowing cell.' : 'Tap one of your boats to move it with your bid or call.') : 'Your boats glow amber. Everything else is encrypted.'}
             </div>
             <div className="hand">
               {view.seats[me.seat].boats.map((b, i) => {

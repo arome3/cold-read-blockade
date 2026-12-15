@@ -70,7 +70,7 @@ interface CoachStep {
 const TUTORIAL: CoachStep[] = [
   {
     title: 'First crossing',
-    text: "I'm Mara. I'll sail you through one round, then the table is yours. The lit boats are yours: Marlin, Heron, Wisp and Dart. Nobody else can see them. On chain they are encrypted, even from the table itself.",
+    text: "I'm Mara. I'll sail you through one round, then the table is yours. The boats glowing amber are yours: Marlin, Heron, Wisp and Dart. Nobody else can see them. On chain they are encrypted, even from the table itself.",
     focus: 'hand',
     next: 'Next',
   },
@@ -654,7 +654,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
       {/* ---------------------------------------------------------- bottom: your hand and the controls */}
       <footer className="b-bottom">
         <div className="hint-line">
-          {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap one of your boats to move it. One move is free; a second adds heat.') : 'Your boats are lit. Everything else is fog.'}
+          {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap one of your boats to move it. One move is free; a second adds heat.') : 'Your boats glow amber. Everything else is fog.'}
         </div>
         <div className={`hand ${mustSurrender && surrender === null ? 'surrender' : ''} ${fx('hand')} ${overlay?.stage === 3 ? (overlay.loser === me ? 'hit' : overlay.winner === me ? 'won' : '') : ''}`}>
           {mySeat.boats.map((b, i) => {
