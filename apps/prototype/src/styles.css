@@ -1450,3 +1450,20 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
   .board:has(.b-left .rival:nth-child(3)) .b-right { top: 176px; }
   .b-right .b-tab { padding: 8px 10px; font-size: 10px; letter-spacing: 0.1em; max-width: 64px; white-space: normal; line-height: 1.2; text-align: center; }
 }
+
+/* the game's own dropdown: dark glass, brass edge, no operating-system menu */
+.gsel { display: inline-flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 38px; padding: 0 12px 0 14px; background: rgba(4, 5, 7, 0.6); border: 1px solid var(--line-2); border-radius: 10px; color: var(--ink); font: inherit; font-size: 14px; cursor: pointer; transition: border-color 0.2s, box-shadow 0.2s; pointer-events: auto; white-space: nowrap; }
+.gsel.wide { width: 100%; }
+.gsel:hover, .gsel.open, .gsel:focus-visible { outline: none; border-color: var(--brass); box-shadow: 0 0 0 3px rgba(212, 178, 106, 0.12); }
+.gsel i { width: 7px; height: 7px; border-right: 1.5px solid var(--brass); border-bottom: 1.5px solid var(--brass); transform: translateY(-2px) rotate(45deg); transition: transform 0.2s; flex: none; }
+.gsel.open i { transform: translateY(2px) rotate(-135deg); }
+.gsel-list { position: fixed; z-index: 9999; margin: 0; padding: 6px; list-style: none; max-height: 320px; overflow-y: auto; background: linear-gradient(180deg, rgba(14, 16, 21, 0.97), rgba(7, 8, 11, 0.98)); border: 1px solid rgba(212, 178, 106, 0.45); border-radius: 10px; box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.4), 0 0 24px rgba(212, 178, 106, 0.08); backdrop-filter: blur(10px); animation: gsel-in 0.14s ease-out; pointer-events: auto; }
+.gsel-list.up { animation-name: gsel-in-up; }
+.gsel-list li { position: relative; padding: 9px 12px 9px 28px; border-radius: 7px; color: var(--ink-2); font-size: 14px; cursor: pointer; white-space: nowrap; }
+.gsel-list li.hi { background: rgba(212, 178, 106, 0.1); color: var(--ink); }
+.gsel-list li.on { color: var(--brass-2); }
+.gsel-list li.on::before { content: ''; position: absolute; left: 11px; top: 50%; width: 6px; height: 6px; margin-top: -3px; border-radius: 50%; background: var(--brass); box-shadow: 0 0 8px var(--brass); }
+@keyframes gsel-in { from { opacity: 0; transform: translateY(-4px); } }
+@keyframes gsel-in-up { from { opacity: 0; transform: translateY(4px); } }
+@media (prefers-reduced-motion: reduce) { .gsel-list { animation: none; } }
+.aux .gsel { min-height: 32px; padding: 0 10px 0 12px; font-size: 12px; gap: 10px; }

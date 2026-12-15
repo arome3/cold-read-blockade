@@ -11,6 +11,7 @@ import { isMuted, play, setMuted, useEventSounds } from '../sound';
 import { flyChip } from '../motion';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait } from '../art';
 import { FairBadge } from './FairBadge';
+import Select from '../Select';
 import { type ChainTell, DEFAULT_SETTINGS, LocalBot, type Move, SeatClient, arenaNames, assertFair, attachTable, fairness, houseRoster, openRanked, openTable, playerKey, quickMatch } from './game';
 import { CUSDT, CUSDT_DECIMALS, LOBBY, LOBBY_ABI, balanceOf, ensureOperator, eventOf, faucetCusdt, fmtUnits, opened } from './tokens';
 
@@ -519,7 +520,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                         <p className="eyebrow">Briefing · Ladder</p>
                         <p className="lead">Standard rules; counts toward the daily ladder. Every seat must be a player or an attested house bot.</p>
                         <div className="row">
-                          <label>Seats <select value={rankedSeats} onChange={(e) => setRankedSeats(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
+                          <label>Seats <Select ariaLabel="Seats" value={rankedSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={setRankedSeats} /></label>
                           <button className="btn gold" id="open-ranked" onClick={startRanked} disabled={!!busy}>Open a ranked table →</button>
                         </div>
                       </>
@@ -531,8 +532,8 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                         <div className="stat-row"><div className="stat"><span>Your cUSDT</span><b id="cusdt-balance">{cusdt === null ? '…' : fmtUnits(cusdt, CUSDT_DECIMALS)}</b></div></div>
                         <div className="row">
                           <button className="btn small ghost" onClick={faucet} disabled={!!busy}>Get 100 test cUSDT</button>
-                          <label>Seats <select value={stakeSeats} onChange={(e) => setStakeSeats(Number(e.target.value))}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
-                          <label>Ante <select value={stakeAnte} onChange={(e) => setStakeAnte(Number(e.target.value))}>{[1, 5, 10, 25].map((n) => <option key={n} value={n}>{n} cUSDT</option>)}</select></label>
+                          <label>Seats <Select ariaLabel="Seats" value={stakeSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={setStakeSeats} /></label>
+                          <label>Ante <Select ariaLabel="Ante" value={stakeAnte} options={[1, 5, 10, 25].map((n) => ({ value: n, label: `${n} cUSDT` }))} onChange={setStakeAnte} /></label>
                           <button className="btn gold" id="open-stakes" onClick={startStakes} disabled={!!busy}>Open a stake table →</button>
                         </div>
                       </>
@@ -542,8 +543,8 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                         <p className="eyebrow">Briefing · Private table</p>
                         <p className="lead">Open a table and send the link. Fill spare seats with bots if you like.</p>
                         <div className="row">
-                          <label>Seats <select value={friendSeats} onChange={(e) => { setFriendSeats(Number(e.target.value)); setFriendBots(0); }}>{[2, 3, 4].map((n) => <option key={n}>{n}</option>)}</select></label>
-                          <label>Bots <select value={friendBots} onChange={(e) => setFriendBots(Number(e.target.value))}>{range(0, friendSeats - 2).map((n) => <option key={n}>{n}</option>)}</select></label>
+                          <label>Seats <Select ariaLabel="Seats" value={friendSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={(n) => { setFriendSeats(n); setFriendBots(0); }} /></label>
+                          <label>Bots <Select ariaLabel="Bots" value={friendBots} options={range(0, friendSeats - 2).map((n) => ({ value: n, label: String(n) }))} onChange={setFriendBots} /></label>
                           <button className="btn gold" onClick={start} disabled={!!busy}>Open and get a link →</button>
                         </div>
                       </>
@@ -692,8 +693,8 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                 <div className="aux">
                   {snap.seats[me.seat].pingsLeft > 0 && (
                     <>
-                      <select value={pingTarget} onChange={(e) => setPingTarget(Number(e.target.value))}>{snap.seats.map((_, i) => i !== me.seat && <option key={i} value={i}>Seat {i + 1}</option>)}</select>
-                      <select value={pingLane} onChange={(e) => setPingLane(Number(e.target.value))}>{LANES.map((l, i) => <option key={l} value={i}>{l}</option>)}</select>
+                      <Select ariaLabel="Rival to ask" value={pingTarget} options={snap.seats.map((_, i) => i).filter((i) => i !== me.seat).map((i) => ({ value: i, label: nm(i) }))} onChange={setPingTarget} />
+                      <Select ariaLabel="Lane" value={pingLane} options={LANES.map((l, i) => ({ value: i, label: i < 4 ? `Row ${l}` : `Column ${l}` }))} onChange={setPingLane} />
                       <button className="btn ghost small" disabled={!!busy} onClick={() => run('Pinging…', async () => { play('ping'); const n = await me.ping(pingTarget, pingLane); add(`Your ping: seat ${pingTarget + 1} has ${n} boat(s) in ${LANES[pingLane]}`); })}>Ping · {snap.seats[me.seat].pingsLeft}</button>
                     </>
                   )}

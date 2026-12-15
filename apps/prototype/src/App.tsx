@@ -12,6 +12,7 @@ import { isMuted, play, setMuted, setMusic, startAmbience, unlockAudio } from '.
 import { type Pose, world } from './worldState';
 import TableView, { TablePlanLite } from './TableView';
 import VoyageView from './VoyageView';
+import Select from './Select';
 import { CLASS_GLYPH, PACES, Pace, safeStore } from './lib';
 
 type Screen = 'home' | 'learn' | 'quick' | 'crew' | 'voyage' | 'daily' | 'rules' | 'chain' | 'ladder' | 'watch' | 'market' | 'logbook' | 'fleet';
@@ -233,9 +234,7 @@ export default function App() {
               <div key={i} className="fleet-slot">
                 <CardArt cls={b.cls} />
                 <input type="text" value={b.name} onChange={(e) => setFleetStored(fleet.map((x, j) => (j === i ? { ...x, name: e.target.value || `Boat ${i + 1}` } : x)))} />
-                <select value={b.cls} onChange={(e) => setFleetStored(fleet.map((x, j) => (j === i ? { ...x, cls: e.target.value as BoatClass } : x)))}>
-                  {(['skiff', 'freighter', 'ghost', 'runner'] as BoatClass[]).map((c) => <option key={c} value={c}>{CLASS_INFO[c].label}</option>)}
-                </select>
+                <Select ariaLabel="Boat class" wide value={b.cls} options={(['skiff', 'freighter', 'ghost', 'runner'] as BoatClass[]).map((c) => ({ value: c, label: CLASS_INFO[c].label }))} onChange={(c) => setFleetStored(fleet.map((x, j) => (j === i ? { ...x, cls: c } : x)))} />
               </div>
             ))}
           </div>
@@ -299,9 +298,7 @@ function SettingsPop({ pace, setPace, showOdds, setOdds }: { pace: Pace; setPace
       <span className="cap">Practice tables</span>
       <label style={{ display: 'grid', gap: 6 }}>
         Pace
-        <select value={pace} onChange={(e) => setPace(e.target.value as Pace)} style={{ width: '100%' }}>
-          {(Object.keys(PACES) as Pace[]).map((p) => <option key={p} value={p}>{PACES[p].label}</option>)}
-        </select>
+        <Select ariaLabel="Pace" wide value={pace} options={(Object.keys(PACES) as Pace[]).map((p) => ({ value: p, label: PACES[p].label }))} onChange={setPace} />
         <span className="dim" style={{ fontSize: 11.5 }}>{PACES[pace].note}</span>
       </label>
       <label><input type="checkbox" checked={showOdds} onChange={(e) => setOdds(e.target.checked)} /> Show the odds of each bid</label>

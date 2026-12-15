@@ -30,6 +30,7 @@ import {
 import Chart, { Marker, previewPos, reachable } from './Chart';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait, Reaction, preloadTells } from './art';
 import { play, setVoiceOn, speak, stopVoice, useMara } from './sound';
+import Select from './Select';
 import { flyChip } from './motion';
 import { useWorldScene, world } from './worldState';
 import { CLASS_GLYPH, PACES, Pace, SEAT_COLORS, caseFile, cipher, lastHeat, movesOf, safeStore } from './lib';
@@ -745,13 +746,9 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
                 <Corners />
                 <span className="cap">Ask the informant</span>
                 <div className="row">
-                  <select value={pingTarget} onChange={(e) => setPingTarget(Number(e.target.value))}>
-                    {t.seats.filter((s) => s.id !== me && !s.out).map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-                  </select>
-                  <span className="dim">in lane</span>
-                  <select value={pingLane} onChange={(e) => setPingLane(Number(e.target.value))}>
-                    {'ABCD1234'.split('').map((l, i) => <option key={l} value={i}>{l}</option>)}
-                  </select>
+                  <Select ariaLabel="Rival to ask" value={pingTarget} options={t.seats.filter((s) => s.id !== me && !s.out).map((s) => ({ value: s.id, label: s.name }))} onChange={setPingTarget} />
+                  <span className="dim">has how many boats in</span>
+                  <Select ariaLabel="Lane" value={pingLane} options={'ABCD1234'.split('').map((l, i) => ({ value: i, label: i < 4 ? `Row ${l}` : `Column ${l}` }))} onChange={setPingLane} />
                   <button className="btn small gold" onClick={() => { play('ping'); send({ type: 'ping', seat: me, target: pingTarget, lane: pingLane }, 'Asking the informant…'); setPingTarget(null); }}>Ping</button>
                   <button className="btn small ghost" onClick={() => setPingTarget(null)}>Cancel</button>
                 </div>

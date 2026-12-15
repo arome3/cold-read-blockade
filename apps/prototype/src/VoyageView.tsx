@@ -30,6 +30,7 @@ import {
 import { toHex } from 'viem';
 import TableView from './TableView';
 import { BoatArt, Corners } from './art';
+import Select from './Select';
 import { CLASS_GLYPH, Pace, safeStore } from './lib';
 
 const STOP_LABEL: Record<StopKind, string> = {
@@ -239,9 +240,7 @@ export default function VoyageView({ playerName, fleet, pace, showOdds, daily, o
             <p className="muted">Pick one.</p>
             <div className="row" style={{ marginBottom: 8 }}>
               <span className="dim">For boat:</span>
-              <select value={boatPick} onChange={(e) => setBoatPick(e.target.value)} style={{ width: 'auto' }}>
-                {aliveFleet(v).map((b) => <option key={b.name}>{b.name}</option>)}
-              </select>
+              <Select ariaLabel="Boat" value={boatPick} options={aliveFleet(v).map((b) => ({ value: b.name, label: b.name }))} onChange={setBoatPick} />
             </div>
             <div className="modes" style={{ margin: 0 }}>
               {v.rewardOptions.map((r) => (
@@ -286,12 +285,8 @@ export default function VoyageView({ playerName, fleet, pace, showOdds, daily, o
                   <button className="btn" disabled={!v.fleet.some((b) => !b.alive)} onClick={() => update((x) => marketBuy(x, 'replace'), { op: 'market', item: 'replace' })}>Replace a lost boat with a skiff (2 crates)</button>
                 </div>
                 <div className="row">
-                  <select value={boatPick} onChange={(e) => setBoatPick(e.target.value)} style={{ width: 'auto' }}>
-                    {aliveFleet(v).map((b) => <option key={b.name}>{b.name}</option>)}
-                  </select>
-                  <select value={refitCls} onChange={(e) => setRefitCls(e.target.value as BoatClass)} style={{ width: 'auto' }}>
-                    {(['skiff', 'freighter', 'ghost', 'runner'] as BoatClass[]).map((c) => <option key={c} value={c}>{CLASS_INFO[c].label}</option>)}
-                  </select>
+                  <Select ariaLabel="Boat" value={boatPick} options={aliveFleet(v).map((b) => ({ value: b.name, label: b.name }))} onChange={setBoatPick} />
+                  <Select ariaLabel="New class" value={refitCls} options={(['skiff', 'freighter', 'ghost', 'runner'] as BoatClass[]).map((c) => ({ value: c, label: CLASS_INFO[c].label }))} onChange={setRefitCls} />
                   <button className="btn" onClick={() => update((x) => marketBuy(x, 'refit', boatPick, refitCls), { op: 'market', item: 'refit', boat: boatPick, cls: refitCls })}>Refit (1 crate)</button>
                   <button className="btn" onClick={() => update((x) => marketBuy(x, 'cool', boatPick), { op: 'market', item: 'cool', boat: boatPick })}>Cool for next table (1 crate)</button>
                 </div>
