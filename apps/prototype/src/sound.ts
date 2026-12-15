@@ -223,6 +223,27 @@ export function play(cue: Cue) {
   } catch {}
 }
 
+/** A heartbeat under the count: slow at first, quicker the longer the patrol takes. Returns a stop. */
+export function startHeartbeat() {
+  let stopped = false, n = 0, id: ReturnType<typeof setTimeout> | undefined;
+  const beat = () => {
+    if (stopped) return;
+    if (!muted) {
+      try {
+        ac();
+        const lift = Math.min(n / 30, 1); // louder and a touch higher as it speeds up
+        tone(56 + lift * 8, 0.16, 'sine', 0.26 + lift * 0.12, 0, 38, 0.2);
+        tone(50 + lift * 8, 0.2, 'sine', 0.2 + lift * 0.1, 0.2, 34, 0.2);
+        if (n % 2 === 1) noise(0.08, 0.05 + lift * 0.05, 300, 120, 0.3); // a low drum skin on every other beat
+      } catch {}
+    }
+    n++;
+    id = setTimeout(beat, Math.max(430, 1350 - n * 32)); // ~44 bpm up to ~140 over about half a minute
+  };
+  id = setTimeout(beat, 350);
+  return () => { stopped = true; if (id) clearTimeout(id); };
+}
+
 const CUES: Record<string, Cue> = { bid: 'bid', call: 'call', spotted: 'flare', ping: 'ping', out: 'out', moved: 'move' };
 /** Play a cue for each table event that arrives after the first render. */
 export function useEventSounds(events: { type: string; pass?: boolean }[] | undefined) {

@@ -7,7 +7,7 @@ import { type Marker } from '../Chart';
 import { reachable } from '../Chart';
 import { useWorldScene } from '../worldState';
 import { ARENA, ARENA_ABI, type ChainWallet, type TxStage, txStages, SALVAGE, SALVAGE_ABI, SPONSORED, TABLE_ABI, injectedWallet, publicClient, sendTx, sponsoredWallet } from './fhe';
-import { isMuted, play, setMuted, useEventSounds } from '../sound';
+import { isMuted, play, setMuted, startHeartbeat, useEventSounds } from '../sound';
 import { flyChip } from '../motion';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait } from '../art';
 import { FairBadge } from './FairBadge';
@@ -360,10 +360,15 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
       verdicts.current = vs.length;
       setChainStamp({ pass: !!v.pass, loser: v.loser, claim: `${v.q} in ${laneLabel(v.lane)}` });
       play('impact');
+      setTimeout(() => play(v.pass ? 'pass' : 'seized'), 140);
       const id = setTimeout(() => setChainStamp(null), 3200);
       return () => clearTimeout(id);
     }
   }, [snap?.events.length]);
+
+  // the count: a heartbeat that quickens until the stamp lands
+  const counting = !!snap && snap.phase === 'awaiting' && !chainStamp;
+  useEffect(() => (counting ? startHeartbeat() : undefined), [counting]);
 
   // the world: your boats on the 3D chart, picked and moved right there
   const [sel3d, setSel3d] = useState<number | null>(null);
@@ -763,6 +768,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
               ) : (
                 <div className="v-count">
                   <ChainScramble />
+                  <CountLines />
                   <div className="v-steps"><span className="done">Call sealed</span><span className="doing">Counting every hull under encryption</span><span>Proof verified on chain</span></div>
                 </div>
               )}
@@ -871,6 +877,22 @@ function ChainRead({ snap, tells }: { snap: Snap; tells: ChainTell[] }) {
 
 const TRUST = ['', 'Bot', 'Committed', 'Attested', 'House · TDX'];
 const SEAT_HUES = ['#d4b26a', '#8fb8e3', '#c79be0', '#8fe3b4'];
+const COUNT_LINES = [
+  'The contract is adding up encrypted hulls…',
+  'Every boat in the lane counts. Not one is shown.',
+  'Zama’s key holders are opening one word…',
+  'Nobody, not even us, sees the boats.',
+  'Only PASS or SEIZED will ever come out.',
+];
+/** Says what the chain is doing while it counts, so the wait tells the story. */
+function CountLines() {
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    const id = setInterval(() => setI((x) => (x + 1) % COUNT_LINES.length), 3600);
+    return () => clearInterval(id);
+  }, []);
+  return <p className="v-line" key={i} aria-live="polite">{COUNT_LINES[i]}</p>;
+}
 function ChainScramble() {
   const [txt, setTxt] = useState('0x0000000000000000');
   useEffect(() => {
