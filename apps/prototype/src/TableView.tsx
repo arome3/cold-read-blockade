@@ -33,7 +33,7 @@ import { play, setVoiceOn, speak, stopVoice, useMara } from './sound';
 import Select from './Select';
 import { flyChip } from './motion';
 import { useWorldScene, world } from './worldState';
-import { CLASS_GLYPH, PACES, Pace, SEAT_COLORS, caseFile, cipher, lastHeat, movesOf, safeStore } from './lib';
+import { CLASS_GLYPH, PACES, Pace, SEAT_COLORS, caseFile, cipher, laneLabel, laneShort, lastHeat, movesOf, safeStore } from './lib';
 import { FILE_NOTES, FILE_REVEAL_AT, type Dossier, Tell, fileTable, loadDossier, tellFor, tellScore } from './tells';
 
 export interface TablePlanLite {
@@ -83,7 +83,7 @@ const TUTORIAL: CoachStep[] = [
   },
   {
     title: 'Bid',
-    text: 'A bid claims a lane holds at least that many hulls, counting everyone’s boats. Row B has your Marlin (1 hull) and Heron, a freighter (2 hulls). So “3 in B” is true whatever they hold. Open with it.',
+    text: 'A bid claims a lane holds at least that many hulls, counting everyone’s boats. Row B has your Marlin (1 hull) and Heron, a freighter (2 hulls). So “3 in Row B” is true whatever they hold. Open with it.',
     focus: 'dock',
   },
   {
@@ -125,6 +125,7 @@ interface Overlay {
   bidText: string;
   pass: boolean;
   callerName: string;
+  bidderName: string;
   loserName: string;
   loser: number;
   /** the other side of the call: the bidder when the caller lost, the caller when the bidder lost */
@@ -132,6 +133,16 @@ interface Overlay {
 }
 
 const pick = <T,>(a: T[], n: number) => a[n % a.length];
+
+/** The verdict in plain words: who called whom, whether the bid held, and who pays. */
+function verdictLine(o: Overlay) {
+  const caller = o.callerName === 'You' ? 'You' : o.callerName;
+  const bidder = o.bidderName === 'You' ? 'your' : `${o.bidderName}'s`;
+  const called = `${caller} called ${bidder} bid of ${o.bidText}.`;
+  const held = o.pass ? 'There were enough hulls: the bid was true,' : 'There were not enough hulls: the bid was a lie,';
+  const pays = o.loserName === 'You' ? 'so you lose a boat.' : `so ${o.loserName} loses a boat.`;
+  return `${called} ${held} ${pays}`;
+}
 
 export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate, habits = {}, onFinish, onExit }: Props) {
   const [table, setTable] = useState<Table>(() => createTable({ seats: plan.seats, settings: plan.settings, seed: plan.seed, coves: plan.coves, reefs: plan.reefs }));
@@ -188,7 +199,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
       const own = prev.seats[me].boats.filter((b) => b.alive).reduce((n, b) => (inLane(next.seats[me].boats[b.id].pos, v.bid.lane) ? n + CLASS_INFO[b.cls].hull : n), 0);
       setOwnAt((o) => ({ ...o, [v.i]: own }));
       const name = (s: number) => (s === me ? 'You' : next.seats[s].name);
-      setOverlay({ stage: 0, lane: v.bid.lane, bidText: `${v.bid.q} in lane ${laneName(v.bid.lane)}`, pass: v.pass, callerName: name(v.caller), loserName: name(v.loser), loser: v.loser, winner: v.loser === v.caller ? v.bid.seat : v.caller });
+      setOverlay({ stage: 0, lane: v.bid.lane, bidText: `${v.bid.q} in ${laneLabel(v.bid.lane)}`, pass: v.pass, callerName: name(v.caller), bidderName: name(v.bid.seat), loserName: name(v.loser), loser: v.loser, winner: v.loser === v.caller ? v.bid.seat : v.caller });
       const d = P.verdict;
       later(() => setOverlay((o) => (o ? { ...o, stage: 1 } : o)), d * 0.15);
       later(() => setOverlay((o) => (o ? { ...o, stage: 2 } : o)), d * 0.75);
@@ -363,7 +374,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
       honest: 'Your swept bids were true. They believe you now, which makes this a good time to bluff.',
       timid: 'You rarely call. They bluff bigger when you are next to act.',
       trigger: 'You call a lot. They bid safer when you are next to act.',
-      lane: `You keep bidding lane ${laneName(lane ?? 0)}. They think your hulls are there.`,
+      lane: `You keep bidding ${laneLabel(lane ?? 0)}. They think your hulls are there.`,
     })[k];
   const [readLog, setReadLog] = useState<{ key: string; round: number; text: string }[]>([]);
   useEffect(() => {
@@ -544,7 +555,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
   useEffect(() => {
     if (!t.bid) return;
     const from = t.bid.seat === me ? document.querySelector('.orb.bid') ?? document.querySelector('.hand') : document.querySelector(`.rival[data-seat="${t.bid.seat}"]`);
-    flyChip(from, document.querySelector('.bidplate'), `${t.bid.q} · ${laneName(t.bid.lane)}`, t.bid.seat === me ? undefined : () => play('bid'));
+    flyChip(from, document.querySelector('.bidplate'), `${t.bid.q} · ${laneShort(t.bid.lane)}`, t.bid.seat === me ? undefined : () => play('bid'));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [bidKey]);
   const [logOpen, setLogOpen] = useState(() => window.innerWidth > 900);
@@ -606,7 +617,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
         <div className={`bidplate ${t.bid ? 'live' : ''}`} key={`${t.bid?.q}-${t.bid?.lane}`}>
           <Corners />
           <span className="cap">Standing bid</span>
-          <b>{t.bid ? <><span className="roll">{t.bid.q}</span> in lane <em className="roll late">{laneName(t.bid.lane)}</em></> : 'Open water'}</b>
+          <b>{t.bid ? <><span className="roll">{t.bid.q}</span> in <em className="roll late">{laneLabel(t.bid.lane)}</em></> : 'Open water'}</b>
           <div className="plate-foot">
             <span>Round <b>{t.round}</b></span>
             <span className="by">{t.bid ? (t.bid.seat === me ? 'Your bid' : t.seats[t.bid.seat].name) : 'No bid yet'}</span>
@@ -693,6 +704,11 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
           {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : cellHint && myTurn ? cellHint : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap a boat, or the cell you want it to reach. One move is free; a second adds heat.') : 'Your boats glow amber. Everything else is fog.'}
         </div>
         <div className={`hand ${mustSurrender && surrender === null ? 'surrender' : ''} ${fx('hand')} ${overlay?.stage === 3 ? (overlay.loser === me ? 'hit' : overlay.winner === me ? 'won' : '') : ''}`}>
+          {mustSurrender && surrender === null && !overlay && (
+            <div className="surrender-banner" role="alert">
+              <b>You lost the last call.</b> Tap one of your boats to give it up to the patrol, then bid or call.
+            </div>
+          )}
           {mySeat.boats.map((b, i) => {
             const qd = queued.findIndex((m) => m.boat === b.id);
             return (
@@ -732,7 +748,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
                 <b style={{ ['--rot' as any]: `${(q - 2) * 32}deg` }} title="Scroll or ↑ ↓">{q}</b>
                 <button onClick={() => setBid(Math.min(12, q + 1), choice?.lane ?? 0)} disabled={!!lesson || q >= 12} aria-label="More hulls">+</button>
               </div>
-              <span className="cap">Lane</span>
+              <span className="cap">Row · column</span>
               <div className="lanes">
                 {[0, 1, 2, 3, 4, 5, 6, 7].map((l) => (
                   <button key={l} className={`${choice?.lane === l ? 'on' : ''}`} disabled={!legal(q, l)} onMouseEnter={() => legal(q, l) && world.set({ highlightLane: l })} onMouseLeave={() => world.set({ highlightLane: laneShown })} onClick={() => setBid(q, l)}>
@@ -751,7 +767,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
                 title="Enter"
               >
                 <span>Bid</span>
-                <small>{choice ? `${choice.q} in ${laneName(choice.lane)}` : '—'}</small>
+                <small>{choice ? `${choice.q} in ${laneShort(choice.lane)}` : '—'}</small>
               </button>
               <button
                 className={`orb call ${fx('call')}`}
@@ -850,7 +866,8 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
           ) : (
             <div className="v-result">
               <div className="v-stamp">{overlay.pass ? 'PASS' : 'SEIZED'}</div>
-              <p>{overlay.pass ? 'The bid was true.' : 'The bid was a lie.'} {overlay.loserName === 'You' ? 'You lose a boat.' : `${overlay.loserName} loses a boat.`} No boat was shown.</p>
+              <p className="v-plain">{verdictLine(overlay)}</p>
+              <p className="v-note">The patrol counted every hull in secret. No boat was shown.</p>
             </div>
           )}
         </div>

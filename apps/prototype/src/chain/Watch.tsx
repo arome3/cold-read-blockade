@@ -10,6 +10,7 @@ import { SeatClient, arenaNames } from './game';
 import { FairBadge } from './FairBadge';
 import { FogLift } from './FogLift';
 import { commentary } from './commentary';
+import { laneLabel } from '../lib';
 
 const TRUST = ['', 'Bot', 'Committed', 'Attested', 'House · TDX'];
 
@@ -148,7 +149,7 @@ export default function Watch({ table, onExit, replay = false }: { table: Addres
             <div className={`bidplate ${bid ? 'live' : ''}`} key={`${bid?.q}-${bid?.lane}`}>
               <Corners />
               <span className="cap">Standing bid</span>
-              <b>{bid ? <><span className="roll">{bid.q}</span> in lane <em className="roll late">{'ABCD1234'[bid.lane]}</em></> : over ? 'Table over' : 'Open water'}</b>
+              <b>{bid ? <><span className="roll">{bid.q}</span> in <em className="roll late">{laneLabel(bid.lane)}</em></> : over ? 'Table over' : 'Open water'}</b>
               <div className="plate-foot">
                 <span>Round <b>{(replay ? rp?.round : snap?.round) ?? '—'}</b></span>
                 <span className="by">{bid ? names[bid.seat] ?? `Seat ${bid.seat + 1}` : snap ? (replay ? `${step} of ${all.length} events` : snap.phase) : 'Loading'}</span>
@@ -212,7 +213,7 @@ export default function Watch({ table, onExit, replay = false }: { table: Addres
                 <ol>
                   {sweeps.map((e: any, k: number) => (
                     <li key={k}>
-                      R{e.round} · lane {LANES[e.lane]} · <em className={e.pass ? 'pass' : 'seized'}>{e.pass ? 'PASS' : 'SEIZED'}</em>
+                      R{e.round} · {laneLabel(e.lane)} · <em className={e.pass ? 'pass' : 'seized'}>{e.pass ? 'PASS' : 'SEIZED'}</em>
                       {e.tx && <> · <a href={`https://sepolia.etherscan.io/tx/${e.tx}`} target="_blank" rel="noreferrer">tx ↗</a></>}
                     </li>
                   ))}

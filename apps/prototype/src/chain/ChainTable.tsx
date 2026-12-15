@@ -12,6 +12,7 @@ import { flyChip } from '../motion';
 import { BoatArt, CardArt, CloseUp, Corners, Portrait } from '../art';
 import { FairBadge } from './FairBadge';
 import Select from '../Select';
+import { laneLabel, laneShort } from '../lib';
 import { type ChainTell, DEFAULT_SETTINGS, LocalBot, type Move, SeatClient, arenaNames, assertFair, attachTable, fairness, houseRoster, openRanked, openTable, playerKey, quickMatch } from './game';
 import { CUSDT, CUSDT_DECIMALS, LOBBY, LOBBY_ABI, balanceOf, ensureOperator, eventOf, faucetCusdt, fmtUnits, opened } from './tokens';
 
@@ -346,7 +347,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
     if (vs.length > verdicts.current) {
       const v = vs[vs.length - 1];
       verdicts.current = vs.length;
-      setChainStamp({ pass: !!v.pass, loser: v.loser, claim: `${v.q} in lane ${LANES[v.lane]}` });
+      setChainStamp({ pass: !!v.pass, loser: v.loser, claim: `${v.q} in ${laneLabel(v.lane)}` });
       play('impact');
       const id = setTimeout(() => setChainStamp(null), 3200);
       return () => clearTimeout(id);
@@ -392,7 +393,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
     if (seenBid.current === chainBidKey) return;
     seenBid.current = chainBidKey;
     const from = snap.bid.seat === me.seat ? document.querySelector('.hand') : document.querySelector(`.rival[data-seat="${snap.bid.seat}"]`);
-    flyChip(from, document.querySelector('.bidplate'), `${snap.bid.q} · ${LANES[snap.bid.lane]}`);
+    flyChip(from, document.querySelector('.bidplate'), `${snap.bid.q} · ${laneShort(snap.bid.lane)}`);
   }, [chainBidKey]);
 
   const act = (kind: 'bid' | 'call') =>
@@ -405,7 +406,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
         actedKey.current = '';
         throw e;
       }
-      add(kind === 'bid' ? `You bid ${q} in ${LANES[lane]}${queued.length ? `, with ${queued.length} move(s)` : ''}` : 'You call');
+      add(kind === 'bid' ? `You bid ${q} in ${laneLabel(lane)}${queued.length ? `, with ${queued.length} move(s)` : ''}` : 'You call');
       setQueued([]);
       setSnap(await me!.snapshot());
     });
@@ -603,7 +604,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
             <div className={`bidplate ${snap.bid ? 'live' : ''}`} key={`${snap.bid?.q}-${snap.bid?.lane}`}>
               <Corners />
               <span className="cap">Standing bid</span>
-              <b>{snap.bid ? <><span className="roll">{snap.bid.q}</span> in lane <em className="roll late">{LANES[snap.bid.lane]}</em></> : 'Open water'}</b>
+              <b>{snap.bid ? <><span className="roll">{snap.bid.q}</span> in <em className="roll late">{laneLabel(snap.bid.lane)}</em></> : 'Open water'}</b>
               <div className="plate-foot">
                 <span>Round <b>{snap.round}</b></span>
                 <span className="by">{snap.bid ? (snap.bid.seat === me.seat ? 'Your bid' : nm(snap.bid.seat)) : 'No bid yet'}</span>
@@ -681,13 +682,13 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                     <b>{q}</b>
                     <button onClick={() => setQ(Math.min(12, q + 1))} aria-label="More hulls">+</button>
                   </div>
-                  <span className="cap">Lane</span>
+                  <span className="cap">Row · column</span>
                   <div className="lanes">
                     {LANES.map((l, i) => <button key={l} className={lane === i ? 'on' : ''} onClick={() => { play('hover'); setLane(i); }}>{l}</button>)}
                   </div>
                 </div>
                 <div className="acts">
-                  <button className="orb bid" id="do-bid" disabled={!myTurn || !!busy || !canBid} onClick={() => { play('bid'); act('bid'); }}><span>Bid</span><small>{q} in {LANES[lane]}</small></button>
+                  <button className="orb bid" id="do-bid" disabled={!myTurn || !!busy || !canBid} onClick={() => { play('bid'); act('bid'); }}><span>Bid</span><small>{q} in {laneShort(lane)}</small></button>
                   <button className="orb call" id="do-call" disabled={!myTurn || !!busy || !snap.bid} onClick={() => { play('call'); act('call'); }}><span>Call<br />liar</span></button>
                 </div>
                 <div className="aux">
@@ -695,7 +696,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                     <>
                       <Select ariaLabel="Rival to ask" value={pingTarget} options={snap.seats.map((_, i) => i).filter((i) => i !== me.seat).map((i) => ({ value: i, label: nm(i) }))} onChange={setPingTarget} />
                       <Select ariaLabel="Lane" value={pingLane} options={LANES.map((l, i) => ({ value: i, label: i < 4 ? `Row ${l}` : `Column ${l}` }))} onChange={setPingLane} />
-                      <button className="btn ghost small" disabled={!!busy} onClick={() => run('Pinging…', async () => { play('ping'); const n = await me.ping(pingTarget, pingLane); add(`Your ping: seat ${pingTarget + 1} has ${n} boat(s) in ${LANES[pingLane]}`); })}>Ping · {snap.seats[me.seat].pingsLeft}</button>
+                      <button className="btn ghost small" disabled={!!busy} onClick={() => run('Pinging…', async () => { play('ping'); const n = await me.ping(pingTarget, pingLane); add(`Your ping: seat ${pingTarget + 1} has ${n} boat(s) in ${laneLabel(pingLane)}`); })}>Ping · {snap.seats[me.seat].pingsLeft}</button>
                     </>
                   )}
                   {queued.length > 0 && <button className="btn small ghost" onClick={() => setQueued([])}>Clear moves</button>}
@@ -717,7 +718,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
             )}
           </footer>
 
-          {busy && /Encrypting|Pinging|Sealing/.test(busy) && <SealTrack label={busy} bid={myTurn ? `${q} in ${LANES[lane]}` : null} moves={queued.length} />}
+          {busy && /Encrypting|Pinging|Sealing/.test(busy) && <SealTrack label={busy} bid={myTurn ? `${q} in ${laneShort(lane)}` : null} moves={queued.length} />}
 
           {snap.phase === 'finished' && (
             <div className="b-modal">
@@ -729,7 +730,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
             <div className={`verdict ${chainStamp ? `stage3 ${chainStamp.pass ? 'pass' : 'seized'}` : 'stage1'}`} onClick={() => setChainStamp(null)}>
               <div className="v-claim">
                 <span className="cap">The patrol sweeps</span>
-                <b>“{chainStamp ? chainStamp.claim : snap.bid ? `${snap.bid.q} in lane ${LANES[snap.bid.lane]}` : ''}”</b>
+                <b>“{chainStamp ? chainStamp.claim : snap.bid ? `${snap.bid.q} in ${laneLabel(snap.bid.lane)}` : ''}”</b>
               </div>
               {chainStamp ? (
                 <div className="v-result">
@@ -838,7 +839,7 @@ function ChainRead({ snap, tells }: { snap: Snap; tells: ChainTell[] }) {
       <span className="cap">The read · tells against the patrol's verdicts</span>
       {judged.map(({ t, v }, k) => (
         <div key={k} className="read-line">
-          {nm(t.seat)} <i>{t.text}</i>, bid {t.q} in {LANES[t.lane]}: <b className={v.pass ? 'pass' : 'seized'}>{v.pass ? 'true' : 'a lie'}</b>
+          {nm(t.seat)} <i>{t.text}</i>, bid {t.q} in {laneLabel(t.lane)}: <b className={v.pass ? 'pass' : 'seized'}>{v.pass ? 'true' : 'a lie'}</b>
         </div>
       ))}
     </div>

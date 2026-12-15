@@ -1,4 +1,9 @@
 import { CLASS_INFO, GameEvent, Table, cellName, hashSeed, inLane, laneName } from '@blockade/engine';
+
+/** Lanes in plain words: rows are A to D, columns 1 to 4. */
+export const laneLabel = (l: number) => (l < 4 ? `Row ${'ABCD'[l] ?? '?'}` : `Column ${l - 3}`);
+/** The short form, for tight spots like the bid button. */
+export const laneShort = (l: number) => (l < 4 ? `Row ${'ABCD'[l] ?? '?'}` : `Col ${l - 3}`);
 import type { Tell } from './tells';
 import { useEffect, useState } from 'react';
 
@@ -38,7 +43,7 @@ export function caseFile(t: Table, me: number, ownAtVerdict: Record<number, numb
   const flush = (upTo: number) => {
     while (pending.length && pending[0].at <= upTo) {
       const tl = pending.shift()!;
-      out.push({ key: `t${tl.at}`, round: tl.round, kind: 'tell', text: `${name(tl.seat)} ${tl.text}, then bids ${tl.bid.q} in ${laneName(tl.bid.lane)}.` });
+      out.push({ key: `t${tl.at}`, round: tl.round, kind: 'tell', text: `${name(tl.seat)} ${tl.text}, then bids ${tl.bid.q} in ${laneLabel(tl.bid.lane)}.` });
     }
   };
   for (const e of seen) {
@@ -47,17 +52,17 @@ export function caseFile(t: Table, me: number, ownAtVerdict: Record<number, numb
       case 'verdict': {
         const own = ownAtVerdict[e.i] ?? 0;
         const rival = e.bid.q - own;
-        const lane = laneName(e.bid.lane);
+        const lane = laneLabel(e.bid.lane);
         const moved = movedAfter(e.i);
-        const claim = `"${e.bid.q} in lane ${lane}" by ${name(e.bid.seat)}`;
+        const claim = `"${e.bid.q} in ${lane}" by ${name(e.bid.seat)}`;
         const text = e.pass
-          ? `${claim}: PASS. At least ${e.bid.q} hulls were in lane ${lane}; you had ${own}, ${rival > 0 ? `so rivals had at least ${rival}` : 'so your own boats already made it true'}.`
-          : `${claim}: SEIZED. Fewer than ${e.bid.q} hulls were in lane ${lane}; you had ${own}, so rivals had at most ${Math.max(0, rival - 1)}.`;
+          ? `${claim}: PASS. At least ${e.bid.q} hulls were in ${lane}; you had ${own}, ${rival > 0 ? `so rivals had at least ${rival}` : 'so your own boats already made it true'}.`
+          : `${claim}: SEIZED. Fewer than ${e.bid.q} hulls were in ${lane}; you had ${own}, so rivals had at most ${Math.max(0, rival - 1)}.`;
         out.push({ key: `v${e.i}`, round: e.round, kind: e.pass ? 'pass' : 'seized', text: moved ? `${text} Rivals have moved ${moved} time${moved > 1 ? 's' : ''} since.` : text, stale: moved > 1 });
         break;
       }
       case 'pingAnswer':
-        out.push({ key: `p${e.i}`, round: e.round, kind: 'private', text: `Ping: ${t.seats[e.target].name} had ${e.count} boat${e.count === 1 ? '' : 's'} in lane ${laneName(e.lane)}.`, stale: movedAfter(e.i) > 0 });
+        out.push({ key: `p${e.i}`, round: e.round, kind: 'private', text: `Ping: ${t.seats[e.target].name} had ${e.count} boat${e.count === 1 ? '' : 's'} in ${laneLabel(e.lane)}.`, stale: movedAfter(e.i) > 0 });
         break;
       case 'ping':
         if (e.seat !== me) out.push({ key: `q${e.i}`, round: e.round, kind: 'info', text: `${name(e.seat)} pinged ${name(e.target)}.` });

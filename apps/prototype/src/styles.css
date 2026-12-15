@@ -1497,3 +1497,11 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
 @media (max-width: 640px) { .endbanner { padding: 18px 0 16px; } .eb-sub { letter-spacing: 0.18em; } .eb-rays { width: 600px; height: 600px; margin: -300px 0 0 -300px; } }
 @media (prefers-reduced-motion: reduce) { .eb-stamp, .eb-sub, .eb-chips, .eb-rays, .eb-sparks i, .endbanner.win::before { animation: none !important; } .eb-sparks { display: none; } }
 .endbanner.lose .eb-stamp { margin-bottom: 8px; }
+/* you lost the call: say it where the eye is, right above your hand */
+.hand { position: relative; }
+.surrender-banner { position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translateX(-50%); width: max-content; z-index: 6; padding: 9px 16px; font-size: 14px; color: var(--ink); background: linear-gradient(180deg, rgba(60, 14, 12, 0.92), rgba(30, 8, 8, 0.92)); border: 1px solid rgba(255, 122, 114, 0.6); box-shadow: 0 0 24px rgba(255, 90, 80, 0.25); animation: surr-glow 1.6s ease-in-out infinite; pointer-events: auto; text-align: center; max-width: min(640px, calc(100vw - 32px)); white-space: normal; }
+.surrender-banner b { color: #ff9a92; margin-right: 6px; }
+@keyframes surr-glow { 50% { box-shadow: 0 0 34px rgba(255, 90, 80, 0.45); } }
+.verdict .v-plain { font-size: 16px; line-height: 1.45; color: var(--ink); text-shadow: 0 1px 8px rgba(0, 0, 0, 0.9), 0 0 2px #000; max-width: 560px; margin: 8px auto 0; }
+.verdict .v-note { font-size: 12.5px; color: var(--ink-3); margin-top: 6px; }
+@media (prefers-reduced-motion: reduce) { .surrender-banner { animation: none; } }

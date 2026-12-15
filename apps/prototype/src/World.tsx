@@ -4,6 +4,7 @@
 // the table in `world`; you pick a boat and its destination right here. A final pass adds grain, a vignette, a
 // grade, and the verdict's flash, shake and colour split. Quality steps down on small screens; motion respects
 // reduced-motion; rendering stops when the tab is hidden.
+import { CLASS_INFO } from '@blockade/engine';
 import { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -131,6 +132,29 @@ function beamMaterial(color: number, alpha: number) {
     vertexShader: 'varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ vUv = uv; vec4 w = modelViewMatrix * vec4(position,1.0); vN = normalize(normalMatrix * normal); vV = normalize(-w.xyz); gl_Position = projectionMatrix * w; }',
     fragmentShader: 'uniform vec3 uColor; uniform float uAlpha; varying vec2 vUv; varying vec3 vN; varying vec3 vV; void main(){ float edge = pow(abs(dot(vN, vV)), 1.5); gl_FragColor = vec4(uColor, uAlpha * pow(vUv.y, 2.2) * edge); }',
   });
+}
+
+/** A small brass pill over each of your boats saying how many hulls it counts. */
+function hullTag(text: string) {
+  const cv = document.createElement('canvas');
+  cv.width = 256;
+  cv.height = 64;
+  const g = cv.getContext('2d')!;
+  g.fillStyle = 'rgba(8, 9, 12, 0.82)';
+  g.strokeStyle = 'rgba(212, 178, 106, 0.85)';
+  g.lineWidth = 3;
+  g.beginPath();
+  (g as any).roundRect ? (g as any).roundRect(28, 8, 200, 48, 24) : g.rect(28, 8, 200, 48);
+  g.fill();
+  g.stroke();
+  g.font = '700 30px "Chakra Petch", "Space Grotesk", system-ui, sans-serif';
+  g.fillStyle = '#f3d98f';
+  g.textAlign = 'center';
+  g.textBaseline = 'middle';
+  g.fillText(text.toUpperCase(), 128, 34);
+  const tex = new THREE.CanvasTexture(cv);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true, depthWrite: false, depthTest: false }));
 }
 
 export default function World() {
@@ -580,10 +604,11 @@ export default function World() {
             pool.position.copy(m.position).setY(0.015);
             pool.userData = { follow: b.id, y: 0.015 };
             fleet.add(pool);
-            const tag = label(String(b.id + 1), 'rgba(242,239,232,0.95)', 40);
-            tag.position.copy(m.position).setY(0.72);
-            tag.scale.set(0.42, 0.21, 1);
-            tag.userData = { follow: b.id, y: 0.72 };
+            const hulls = CLASS_INFO[b.cls as keyof typeof CLASS_INFO]?.hull ?? 0;
+            const tag = hullTag(`${hulls} hull${hulls === 1 ? '' : 's'}`);
+            tag.position.copy(m.position).setY(0.85);
+            tag.scale.set(1.0, 0.25, 1);
+            tag.userData = { follow: b.id, y: 0.85 };
             fleet.add(tag);
             if (b.heat > 0) {
               const glow = new THREE.PointLight(C.heat, 1.4, 1.6);
