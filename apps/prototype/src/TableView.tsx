@@ -145,6 +145,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
   const [tip, setTip] = useState<string | null>(null);
   const scriptedAt = useRef(new Set<number>());
   const [selected, setSelected] = useState<number | null>(null);
+  const [cellHint, setCellHint] = useState<string | null>(null);
   const [queued, setQueued] = useState<Move[]>([]);
   const [choice, setChoice] = useState<{ q: number; lane: number } | null>(null);
   const [surrender, setSurrender] = useState<number | null>(null);
@@ -400,6 +401,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
   const spotted = useMemo(() => t.events.filter((e) => e.type === 'spotted' && e.round === t.round - 1).map((e: any) => ({ seat: e.seat, boat: e.boat, r: e.pos.r, c: e.pos.c })), [t]);
   // while Mara talks about the standing bid, the chart shows its lane, not the dial's
   // until you touch the dial the chart shows the standing bid's lane; then the lane you are building
+  useEffect(() => setCellHint(null), [myTurn, t.round]);
   const [dialTouched, setDialTouched] = useState(false);
   useEffect(() => setDialTouched(false), [myTurn, t.bid?.q, t.bid?.lane]);
   const laneShown = choice && (dialTouched || !t.bid) && tut !== 4 && tut !== 5 ? choice.lane : t.bid?.lane ?? null;
@@ -427,6 +429,39 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
           onTarget(selBoat.id, tg.dirs);
           play('move');
           setSelected(null);
+          setCellHint(null);
+          return;
+        }
+        // tapping a cell first works too: pick the boat for you, or say why nothing can go there
+        const cellName = `${'ABCD'[r]}${c + 1}`;
+        const mine = mySeat.boats.filter((b) => b.alive && preview[b.id].r === r && preview[b.id].c === c);
+        if (mine.length) {
+          play('select');
+          setSelected(mine[0].id);
+          setCellHint(null);
+          return;
+        }
+        if (!myTurn || mustSurrender) return;
+        if (!moveAllowed) {
+          setCellHint(opening ? 'The opening bid carries no move. You can move from your next bid.' : 'No moves left this turn.');
+          return;
+        }
+        const lessonDart = step?.focus === 'dart';
+        const can = mySeat.boats
+          .filter((b) => b.alive && !b.grounded && (!lessonDart || b.id === DART))
+          .map((b) => ({ b, tg: reachable(preview[b.id], CLASS_INFO[b.cls].steps).find((x) => x.cell.r === r && x.cell.c === c && (!lessonDart || x.cell.c !== 3)) }))
+          .filter((x) => x.tg);
+        if (can.length === 1) {
+          onTarget(can[0].b.id, can[0].tg!.dirs);
+          play('move');
+          setSelected(null);
+          setCellHint(`${can[0].b.name} moves to ${cellName} with your bid.`);
+        } else if (can.length > 1) {
+          play('select');
+          setSelected(can[0].b.id);
+          setCellHint(`${can.map((x) => x.b.name).join(' or ')} can reach ${cellName}. Tap ${cellName} again to send ${can[0].b.name}, or tap another boat.`);
+        } else {
+          setCellHint(`None of your boats can reach ${cellName} this turn. Most move 1 cell; Runners move 2.`);
         }
       },
     },
@@ -655,7 +690,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
       {/* ---------------------------------------------------------- bottom: your hand and the controls */}
       <footer className="b-bottom">
         <div className="hint-line">
-          {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap one of your boats to move it. One move is free; a second adds heat.') : 'Your boats glow amber. Everything else is fog.'}
+          {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : cellHint && myTurn ? cellHint : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap a boat, or the cell you want it to reach. One move is free; a second adds heat.') : 'Your boats glow amber. Everything else is fog.'}
         </div>
         <div className={`hand ${mustSurrender && surrender === null ? 'surrender' : ''} ${fx('hand')} ${overlay?.stage === 3 ? (overlay.loser === me ? 'hit' : overlay.winner === me ? 'won' : '') : ''}`}>
           {mySeat.boats.map((b, i) => {
@@ -763,6 +798,7 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
         <div className="b-modal">
           <div className={`panel stack results ${myResult.won ? 'won' : ''}`}>
             <Corners />
+            {!t.settings.maxRounds && <EndBanner won={myResult.won} t={t} me={me} />}
             <p className="eyebrow">The fog lifts</p>
             <h2 className="display">{t.settings.maxRounds ? `${myResult.finds} cove${myResult.finds === 1 ? '' : 's'} found` : myResult.won ? <>You made it <em>through.</em></> : 'The patrol has you.'}</h2>
             <div className="results-grid">
@@ -870,4 +906,42 @@ function Scramble({ running }: { running: boolean }) {
     return () => clearInterval(id);
   }, [running]);
   return <div className={`scramble ${running ? '' : 'locked'}`}>{txt}</div>;
+}
+
+/** The end of a table, said loudly: a brass VICTORY with light and sparks when you are the last captain afloat,
+ *  a red stamp when the patrol takes you. Plays a short fanfare from the game's own sounds. */
+function EndBanner({ won, t, me }: { won: boolean; t: Table; me: number }) {
+  const res = results(t)[me];
+  const winners = t.seats.filter((s) => results(t)[s.id].won).map((s) => (s.id === me ? 'You' : s.name));
+  const rivalsOut = t.seats.filter((s) => s.id !== me && s.out).map((s) => s.name);
+  useEffect(() => {
+    const ids = won
+      ? [window.setTimeout(() => play('impact'), 120), window.setTimeout(() => play('flare'), 420), window.setTimeout(() => play('pass'), 900)]
+      : [window.setTimeout(() => play('seized'), 150)];
+    return () => ids.forEach(clearTimeout);
+  }, [won]);
+  const sparks = useMemo(() => Array.from({ length: 26 }, (_, i) => {
+    const a = (i / 26) * Math.PI * 2 + (i % 3) * 0.2;
+    const d = 140 + ((i * 53) % 120);
+    return { x: Math.cos(a) * d, y: Math.sin(a) * d * 0.55, delay: (i % 7) * 0.05, size: 3 + (i % 3) };
+  }), []);
+  return (
+    <div className={`endbanner ${won ? 'win' : 'lose'}`} role="status">
+      {won && <div className="eb-rays" aria-hidden="true" />}
+      {won && (
+        <div className="eb-sparks" aria-hidden="true">
+          {sparks.map((p, i) => <i key={i} style={{ ['--x' as any]: `${p.x}px`, ['--y' as any]: `${p.y}px`, ['--d' as any]: `${p.delay}s`, width: p.size, height: p.size }} />)}
+        </div>
+      )}
+      <div className="eb-stamp">{won ? 'Victory' : 'Seized'}</div>
+      <div className="eb-sub">{won ? 'Last captain in the strait' : `${winners.join(' and ') || 'Nobody'} ${winners.length > 1 ? 'win' : 'wins'} the strait`}</div>
+      <div className="eb-chips">
+        {won && <span className="eb-chip gold">1st of {t.seats.length}</span>}
+        <span className="eb-chip">{res.boatsLeft.length} {res.boatsLeft.length === 1 ? 'boat' : 'boats'} {won ? 'home' : 'left'}</span>
+        {res.finds > 0 && <span className="eb-chip">{res.finds} {res.finds === 1 ? 'cove' : 'coves'} found</span>}
+        {won && rivalsOut.length > 0 && <span className="eb-chip">Out: {rivalsOut.join(', ')}</span>}
+        {!won && <span className="eb-chip">{res.lostSweeps} sweeps lost</span>}
+      </div>
+    </div>
+  );
 }

@@ -794,7 +794,7 @@ export default function World() {
       }
       const h = pick(e);
       hoverCell = h.cell;
-      const can = (h.boat !== undefined && S.onBoat) || (h.cell && S.targets.some((t) => t.r === h.cell!.r && t.c === h.cell!.c));
+      const can = (h.boat !== undefined && S.onBoat) || (h.cell && (S.targets.some((t) => t.r === h.cell!.r && t.c === h.cell!.c) || (S.myTurn && S.onCell)));
       renderer.domElement.style.cursor = can ? 'pointer' : '';
     };
     const onClick = (e: MouseEvent) => {

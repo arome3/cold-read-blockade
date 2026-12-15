@@ -1474,3 +1474,26 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
 /* end-of-table report taller than the window: let the overlay scroll so the buttons at the bottom stay reachable */
 .b-modal { overflow-y: auto; overscroll-behavior: contain; place-items: safe center; align-content: safe center; }
 .b-modal .results { max-height: none; margin-block: auto; }
+
+/* the end of a table, said loudly */
+.endbanner { position: relative; display: grid; justify-items: center; gap: 10px; padding: 26px 0 22px; margin: -6px 0 6px; text-align: center; overflow: hidden; isolation: isolate; border-bottom: 1px solid var(--line); }
+.eb-stamp { position: relative; z-index: 2; font-family: var(--game); font-weight: 700; text-transform: uppercase; letter-spacing: 0.16em; line-height: 0.9; font-size: clamp(54px, 8.4vw, 112px); padding: 6px 28px 10px; animation: eb-slam 0.75s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.endbanner.win .eb-stamp { background: linear-gradient(180deg, #fff6dd 0%, #f3d98f 45%, #b88a36 100%); -webkit-background-clip: text; background-clip: text; color: transparent; filter: drop-shadow(0 0 28px rgba(236, 213, 155, 0.55)) drop-shadow(0 6px 0 rgba(60, 40, 10, 0.6)); }
+.endbanner.lose .eb-stamp { color: #ff7a72; border: 4px solid rgba(255, 122, 114, 0.85); transform: rotate(-4deg); text-shadow: 0 0 22px rgba(255, 90, 80, 0.35); animation-name: eb-slam-tilt; }
+.eb-sub { position: relative; z-index: 2; font-family: var(--game); font-weight: 600; font-size: clamp(14px, 1.4vw, 18px); letter-spacing: 0.28em; text-transform: uppercase; color: var(--ink-2); animation: rise 0.5s 0.45s var(--ease) both; }
+.endbanner.win .eb-sub { color: var(--brass-2); }
+.eb-chips { position: relative; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; animation: rise 0.5s 0.65s var(--ease) both; }
+.eb-chip { font-family: var(--mono); font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-2); padding: 6px 10px; border: 1px solid var(--line-2); background: rgba(8, 9, 12, 0.6); }
+.eb-chip.gold { color: #17140c; background: linear-gradient(180deg, #f3d98f, #c9a14f); border-color: transparent; font-weight: 700; }
+.eb-rays { position: absolute; z-index: 0; left: 50%; top: 50%; width: 900px; height: 900px; margin: -450px 0 0 -450px; background: repeating-conic-gradient(from 0deg, rgba(236, 213, 155, 0.16) 0deg 6deg, transparent 6deg 18deg); -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 22%, transparent 55%); mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, 0.6) 22%, transparent 55%); animation: eb-spin 40s linear infinite, fade 1s 0.2s both; }
+.endbanner.win::before { content: ''; position: absolute; z-index: 1; inset: 0; background: radial-gradient(420px 160px at 50% 48%, rgba(236, 213, 155, 0.22), transparent 70%); animation: fade 0.8s 0.15s both; }
+.eb-sparks { position: absolute; z-index: 1; left: 50%; top: 46%; width: 0; height: 0; }
+.eb-sparks i { position: absolute; left: 0; top: 0; border-radius: 50%; background: #fff0c4; box-shadow: 0 0 10px 2px rgba(236, 213, 155, 0.9); opacity: 0; animation: eb-spark 1.5s calc(0.3s + var(--d)) cubic-bezier(0.1, 0.8, 0.3, 1) both; }
+@keyframes eb-slam { 0% { opacity: 0; transform: scale(2.4); letter-spacing: 0.4em; } 60% { opacity: 1; } 100% { transform: scale(1); } }
+@keyframes eb-slam-tilt { 0% { opacity: 0; transform: rotate(-4deg) scale(2.2); } 70% { opacity: 1; transform: rotate(-4deg) scale(0.96); } 100% { transform: rotate(-4deg) scale(1); } }
+@keyframes eb-spark { 0% { opacity: 0; transform: translate(0, 0) scale(0.4); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--x), var(--y)) scale(1); } }
+@keyframes eb-spin { to { transform: rotate(360deg); } }
+.results.won { box-shadow: 0 0 0 1px rgba(212, 178, 106, 0.5), 0 0 80px rgba(212, 178, 106, 0.18); }
+@media (max-width: 640px) { .endbanner { padding: 18px 0 16px; } .eb-sub { letter-spacing: 0.18em; } .eb-rays { width: 600px; height: 600px; margin: -300px 0 0 -300px; } }
+@media (prefers-reduced-motion: reduce) { .eb-stamp, .eb-sub, .eb-chips, .eb-rays, .eb-sparks i, .endbanner.win::before { animation: none !important; } .eb-sparks { display: none; } }
+.endbanner.lose .eb-stamp { margin-bottom: 8px; }
