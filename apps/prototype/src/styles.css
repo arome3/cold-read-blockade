@@ -1467,3 +1467,10 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
 @keyframes gsel-in-up { from { opacity: 0; transform: translateY(4px); } }
 @media (prefers-reduced-motion: reduce) { .gsel-list { animation: none; } }
 .aux .gsel { min-height: 32px; padding: 0 10px 0 12px; font-size: 12px; gap: 10px; }
+.audio-switches { display: flex; gap: 6px; flex-wrap: wrap; }
+.audio-switches .tn-btn.off { color: var(--ink-3); border-color: var(--line-2); text-decoration: line-through; text-decoration-color: rgba(212, 178, 106, 0.7); }
+.mm-audio { position: fixed; top: 22px; right: 26px; z-index: 5; animation: rise 0.6s var(--ease) both; pointer-events: auto; }
+@media (max-width: 760px) { .mm-audio { top: 12px; right: 12px; } .mm-audio .tn-btn { padding: 6px 9px; font-size: 10px; } }
+/* end-of-table report taller than the window: let the overlay scroll so the buttons at the bottom stay reachable */
+.b-modal { overflow-y: auto; overscroll-behavior: contain; place-items: safe center; align-content: safe center; }
+.b-modal .results { max-height: none; margin-block: auto; }

@@ -12,6 +12,33 @@ let muted = (() => {
   }
 })();
 export const isMuted = () => muted;
+const pref = (k: string) => {
+  try {
+    return localStorage.getItem(k) !== '0';
+  } catch {
+    return true;
+  }
+};
+const savePref = (k: string, on: boolean) => {
+  try {
+    localStorage.setItem(k, on ? '1' : '0');
+  } catch {}
+};
+/** Separate switches for the menu music and the sea under every table; Sound on/off still silences everything. */
+let musicOn = pref('blockade.music');
+let seaOn = pref('blockade.sea');
+export const isMusicOn = () => musicOn;
+export const isSeaOn = () => seaOn;
+export function setMusicOn(on: boolean) {
+  musicOn = on;
+  savePref('blockade.music', on);
+  applyMusic();
+}
+export function setSeaOn(on: boolean) {
+  seaOn = on;
+  savePref('blockade.sea', on);
+  ambienceMuted(muted);
+}
 export function setMuted(m: boolean) {
   muted = m;
   ambienceMuted(m);
@@ -242,7 +269,7 @@ export function startAmbience() {
   try {
     const a = ac();
     const g0 = a.createGain();
-    g0.gain.value = muted ? 0 : 0.14;
+    g0.gain.value = muted || !seaOn ? 0 : 0.14;
     g0.connect(a.destination); // ambience skips the compressor so hits never duck it
     if (buffers.sea) {
       amb = { g: g0, stop: playSea(a, g0), sea: true };
@@ -284,7 +311,7 @@ export function startAmbience() {
   } catch {}
 }
 export function ambienceMuted(m: boolean) {
-  if (amb) amb.g.gain.value = m ? 0 : 0.14;
+  if (amb) amb.g.gain.value = m || !seaOn ? 0 : 0.14;
 }
 
 /** The menu theme (ElevenLabs Music, looped). Browsers only allow sound after a gesture, so it waits for the first
@@ -317,7 +344,7 @@ function applyMusic() {
     const now = a.currentTime;
     m.g.gain.cancelScheduledValues(now);
     m.g.gain.setValueAtTime(m.g.gain.value, now);
-    if (wantMusic && !muted) {
+    if (wantMusic && !muted && musicOn) {
       if (m.stopAt !== null) {
         clearTimeout(m.stopAt);
         m.stopAt = null;

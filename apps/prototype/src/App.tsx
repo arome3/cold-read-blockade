@@ -8,7 +8,7 @@ import Watch, { REPLAY_TABLE } from './chain/Watch';
 import World from './World';
 import { BoatArt, CardArt, Corners } from './art';
 import { publicClient } from './chain/fhe';
-import { isMuted, play, setMuted, setMusic, startAmbience, unlockAudio } from './sound';
+import { isMuted, isMusicOn, isSeaOn, play, setMuted, setMusic, setMusicOn, setSeaOn, startAmbience, unlockAudio } from './sound';
 import { type Pose, world } from './worldState';
 import TableView, { TablePlanLite } from './TableView';
 import VoyageView from './VoyageView';
@@ -302,6 +302,20 @@ function SettingsPop({ pace, setPace, showOdds, setOdds }: { pace: Pace; setPace
         <span className="dim" style={{ fontSize: 11.5 }}>{PACES[pace].note}</span>
       </label>
       <label><input type="checkbox" checked={showOdds} onChange={(e) => setOdds(e.target.checked)} /> Show the odds of each bid</label>
+      <span className="cap" style={{ marginTop: 6 }}>Sound</span>
+      <AudioSwitches />
+    </div>
+  );
+}
+
+/** Music and sea switches, each remembered in this browser. */
+function AudioSwitches({ className = '' }: { className?: string }) {
+  const [music, setMu] = useState(isMusicOn());
+  const [sea, setSe] = useState(isSeaOn());
+  return (
+    <div className={`audio-switches ${className}`}>
+      <button className={`tn-btn ${music ? '' : 'off'}`} aria-pressed={music} onClick={() => { setMusicOn(!music); setMu(!music); }}>Music {music ? 'on' : 'off'}</button>
+      <button className={`tn-btn ${sea ? '' : 'off'}`} aria-pressed={sea} onClick={() => { setSeaOn(!sea); setSe(!sea); }}>Sea {sea ? 'on' : 'off'}</button>
     </div>
   );
 }
@@ -405,6 +419,7 @@ function MainMenu({ today, fleetOk, onGo, onWatch, onReplay }: { today: string; 
   }, []);
   return (
     <div className="mm">
+      <AudioSwitches className="mm-audio" />
       <div className="mm-left">
         <div className="mm-brand">
           <h1 className="mm-title">Cold<br />Read</h1>
