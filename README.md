@@ -9,6 +9,8 @@ boats.
 
 Built for the Zama Developer Program, Mainnet Season 5: Confidential Gaming. Everything here runs on Sepolia.
 
+> **Disclaimer:** This project is not audited, endorsed or operated by Zama. Use at your own risk.
+
 **[▶ Play in the browser](https://cold-read-blockade.pages.dev)** (no wallet, gas is sponsored) ·
 **[Watch a finished Sepolia table](https://cold-read-blockade.pages.dev/?replay=0xe58bf18DdBff221A6C57c144a93E965823dFd398)** ·
 **[▶ Pitch video (3 min)](https://youtu.be/CqcSu8HV8dU)** ·

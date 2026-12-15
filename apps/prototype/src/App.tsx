@@ -341,7 +341,7 @@ function Intro({ onDone }: { onDone: () => void }) {
         <div className="il-rule"><i /><b>Blockade</b><i /></div>
       </div>
       <div className={`intro-press ${ready ? 'on' : ''}`}>{matchMedia('(pointer: coarse)').matches ? 'Tap to set sail' : 'Press any key to set sail'}</div>
-      <div className="intro-foot">Zama FHEVM · Sepolia · Phala TDX</div>
+      <div className="intro-foot">Zama FHEVM · Sepolia · Phala TDX<br /><span className="disclaimer">This project is not audited, endorsed or operated by Zama. Use at your own risk.</span></div>
     </div>
   );
 }
@@ -474,7 +474,7 @@ function MainMenu({ today, fleetOk, onGo, onWatch, onReplay }: { today: string; 
           </button>
         )}
       </aside>
-      <div className="mm-foot">Zama FHEVM · Sepolia · Phala TDX · Automata DCAP · ERC-7984 · EIP-7702</div>
+      <div className="mm-foot">Zama FHEVM · Sepolia · Phala TDX · Automata DCAP · ERC-7984 · EIP-7702<br /><span className="disclaimer">This project is not audited, endorsed or operated by Zama. Use at your own risk.</span></div>
     </div>
   );
 }

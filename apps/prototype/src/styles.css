@@ -1516,3 +1516,6 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
 @keyframes v-line { 0% { opacity: 0; transform: translateY(6px); filter: blur(3px); } 12%, 85% { opacity: 1; transform: none; filter: blur(0); } 100% { opacity: 0; transform: translateY(-4px); } }
 .verdict.stage1 .scramble { animation: v-pulse 1.1s ease-in-out infinite; }
 @keyframes v-pulse { 50% { text-shadow: 0 0 30px rgba(120, 190, 255, 0.95); } }
+
+.disclaimer { display: inline-block; margin-top: 6px; text-transform: none; letter-spacing: 0.02em; opacity: 0.85; }
+.intro-foot { max-width: min(620px, 90vw); text-align: center; line-height: 1.7; }
