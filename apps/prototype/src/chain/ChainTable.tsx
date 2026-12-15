@@ -81,6 +81,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
   const inviteLink = me ? (stakeGame !== null ? `${location.origin}${location.pathname}?stake=${stakeGame}` : `${location.origin}${location.pathname}?table=${me.table}`) : '';
   const working = useRef(false); // the background loop is running
   const acting = useRef(false); // a player action is running: the loop waits for it
+  const relayed = useRef<number | null>(null);
   const add = (m: string) => setLog((l) => [`${new Date().toLocaleTimeString()}  ${m}`, ...l].slice(0, 80));
 
   // a developer key in the URL fragment (#key=0x...) skips the wallet prompt; it is never stored
@@ -222,11 +223,13 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
       setSnap(await mine.snapshot());
     });
 
+  const [summonedAt, setSummonedAt] = useState<number | null>(null);
   const fillWithHouse = () =>
     run('Summoning house bots…', async () => {
       const free = (snap?.totalSeats ?? 0) - (snap?.joined ?? 0);
       await sendTx(wallet!, ARENA, ARENA_ABI, 'summon', [me!.table, free, 4]);
-      add(`Summoned ${free} house bot(s).`);
+      add(`Summoned ${free} house bot(s). They join from their TDX machines in about a minute.`);
+      setSummonedAt(Date.now());
     });
 
   const start = () =>
@@ -278,10 +281,18 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
             break;
           }
         }
-        if (s.phase === 'awaiting' && s.caller === me.seat) {
+        // relay each verdict once: a lagging node can still report "awaiting" after ours went through
+        if (s.phase === 'awaiting' && s.caller === me.seat && relayed.current !== s.round) {
           setBusy('Relaying the patrol’s verdict…');
-          const pass = await me.relayVerdict();
-          add(`The patrol: ${pass ? 'PASS' : 'SEIZED'}`);
+          try {
+            const pass = await me.relayVerdict();
+            relayed.current = s.round;
+            add(`The patrol: ${pass ? 'PASS' : 'SEIZED'}`);
+          } catch (e) {
+            const now = await me.snapshot();
+            if (now.phase === 'awaiting' && now.round === s.round) throw e; // a real failure: show it
+            relayed.current = s.round; // someone else's relay landed first: nothing to report
+          }
         }
         if (s.phase === 'finished' && !s.settled[me.seat]) {
           setBusy('Judging your secret order…');
@@ -488,7 +499,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                 <div className="panel stack accent">
                   <p className="eyebrow">Invitation</p>
                   <p className="lead">You were invited to table <span className="mono">{short(joinTarget)}</span>.</p>
-                  <div className="row"><button className="btn gold" id="join-table" onClick={() => joinExisting(joinTarget)} disabled={!!busy}>Join the table →</button></div>
+                  <div className="row"><button className="btn gold" id="join-table" onClick={() => joinExisting(joinTarget)} disabled={!!busy}>{busy ? <><span className="spin" /> Joining…</> : 'Join the table →'}</button></div>
                 </div>
               ) : (
                 <>
@@ -513,7 +524,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                       <>
                         <p className="eyebrow">Briefing · Intel TDX</p>
                         <p className="lead">House bots play from sealed Intel TDX machines. Nobody, us included, can read their keys or their boats. The Arena verified each machine's Intel quote on chain before seating it.</p>
-                        <div className="row"><button className="btn gold" id="open-house" onClick={startHouse} disabled={!!busy || !ARENA}>Summon two house bots →</button></div>
+                        <div className="row"><button className="btn gold" id="open-house" onClick={startHouse} disabled={!!busy || !ARENA}>{busy ? <><span className="spin" /> Summoning…</> : 'Summon two house bots →'}</button></div>
                       </>
                     )}
                     {mode === 'ranked' && (
@@ -522,7 +533,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                         <p className="lead">Standard rules; counts toward the daily ladder. Every seat must be a player or an attested house bot.</p>
                         <div className="row">
                           <label>Seats <Select ariaLabel="Seats" value={rankedSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={setRankedSeats} /></label>
-                          <button className="btn gold" id="open-ranked" onClick={startRanked} disabled={!!busy}>Open a ranked table →</button>
+                          <button className="btn gold" id="open-ranked" onClick={startRanked} disabled={!!busy}>{busy ? <><span className="spin" /> Opening…</> : 'Open a ranked table →'}</button>
                         </div>
                       </>
                     )}
@@ -535,7 +546,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                           <button className="btn small ghost" onClick={faucet} disabled={!!busy}>Get 100 test cUSDT</button>
                           <label>Seats <Select ariaLabel="Seats" value={stakeSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={setStakeSeats} /></label>
                           <label>Ante <Select ariaLabel="Ante" value={stakeAnte} options={[1, 5, 10, 25].map((n) => ({ value: n, label: `${n} cUSDT` }))} onChange={setStakeAnte} /></label>
-                          <button className="btn gold" id="open-stakes" onClick={startStakes} disabled={!!busy}>Open a stake table →</button>
+                          <button className="btn gold" id="open-stakes" onClick={startStakes} disabled={!!busy}>{busy ? <><span className="spin" /> Opening…</> : 'Open a stake table →'}</button>
                         </div>
                       </>
                     )}
@@ -546,7 +557,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                         <div className="row">
                           <label>Seats <Select ariaLabel="Seats" value={friendSeats} options={[2, 3, 4].map((n) => ({ value: n, label: String(n) }))} onChange={(n) => { setFriendSeats(n); setFriendBots(0); }} /></label>
                           <label>Bots <Select ariaLabel="Bots" value={friendBots} options={range(0, friendSeats - 2).map((n) => ({ value: n, label: String(n) }))} onChange={setFriendBots} /></label>
-                          <button className="btn gold" onClick={start} disabled={!!busy}>Open and get a link →</button>
+                          <button className="btn gold" onClick={start} disabled={!!busy}>{busy ? <><span className="spin" /> Opening…</> : 'Open and get a link →'}</button>
                         </div>
                       </>
                     )}
@@ -584,7 +595,14 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
           <div className="seat-pips">{range(1, snap.totalSeats).map((n) => <i key={n} className={n <= snap.joined ? 'on' : ''} />)}<span>{snap.joined} of {snap.totalSeats} seats</span></div>
           <div className="invite"><code id="invite-link">{inviteLink}</code><button className="btn small" onClick={() => navigator.clipboard?.writeText(inviteLink)}>Copy link</button></div>
           {bots.length > 0 && <p className="hint">Keep this tab open: the bots at this table play from it.</p>}
-          <div className="row"><button className="btn gold small" id="fill-house" onClick={fillWithHouse} disabled={!!busy || !ARENA}>Fill empty seats with house bots</button></div>
+          <p className="hint lobby-next">
+            {snap.joined >= snap.totalSeats
+              ? <><span className="spin" /> Every seat is filled. Starting the table on Sepolia…</>
+              : summonedAt
+                ? <><span className="spin" /> A house bot is on its way from its TDX machine. It takes about a minute to sit down; the game then starts by itself.</>
+                : 'No start button needed: the game starts by itself once every seat is filled. Share the link, or fill the empty seats with house bots.'}
+          </p>
+          <div className="row"><button className="btn gold small" id="fill-house" onClick={fillWithHouse} disabled={!!busy || !ARENA}>{busy ? <><span className="spin" /> Summoning…</> : 'Fill empty seats with house bots'}</button></div>
         </div>
       )}
 
@@ -659,6 +677,11 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
               {snap.phase === 'finished' ? '' : canMove ? (sel3d !== null ? 'Pick a glowing cell.' : 'Tap one of your boats to move it with your bid or call.') : 'Your boats glow amber. Everything else is encrypted.'}
             </div>
             <div className="hand">
+              <div className="me-status" title="Strikes: lose a sweep and you take one; at 2 you are out">
+                <span className="cap">You</span>
+                <span className="strikes">{[0, 1].map((k) => <i key={k} className={k < snap.seats[me.seat].strikes ? 'hit' : ''} />)}</span>
+                <span className="me-boats">{snap.seats[me.seat].alive.filter(Boolean).length} boats</span>
+              </div>
               {view.seats[me.seat].boats.map((b, i) => {
                 const qd = queued.findIndex((m) => m.boat === b.id);
                 return (
@@ -963,6 +986,10 @@ function statusLine(s: Snap, me: SeatClient) {
   if (s.phase === 'finished') return 'The table has ended';
   if (s.phase === 'sides') return s.swept ? 'Seats outside the call are sealing sides' : 'The patrol is sweeping the lane';
   if (s.phase === 'awaiting') return 'The patrol counts in the dark…';
+  if (s.phase === 'open') {
+    const left = s.totalSeats - s.joined;
+    return left > 0 ? `Waiting for ${left} more ${left === 1 ? 'captain' : 'captains'}` : 'All seats filled. Starting the table…';
+  }
   return s.toAct === me.seat ? 'Your turn' : `${nm(s.toAct)} is thinking`;
 }
 

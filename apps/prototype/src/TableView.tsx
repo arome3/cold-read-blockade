@@ -704,6 +704,11 @@ export default function TableView({ plan, pace, showOdds, me = 0, humanFalseRate
           {finished ? '' : mustSurrender ? 'The patrol takes one boat. Pick which.' : cellHint && myTurn ? cellHint : opening && myTurn ? 'Open the bidding. The opening bid carries no move.' : moveAllowed ? (selBoat ? `Pick a glowing cell for ${selBoat.name}.` : 'Tap a boat, or the cell you want it to reach. One move is free; a second adds heat.') : 'Your boats glow amber. Everything else is fog.'}
         </div>
         <div className={`hand ${mustSurrender && surrender === null ? 'surrender' : ''} ${fx('hand')} ${overlay?.stage === 3 ? (overlay.loser === me ? 'hit' : overlay.winner === me ? 'won' : '') : ''}`}>
+          <div className="me-status" title={`Strikes: lose a sweep and you take one; at ${strikesMax} you are out`}>
+            <span className="cap">You</span>
+            <span className="strikes">{Array.from({ length: strikesMax }, (_, i) => <i key={i} className={i < mySeat.strikes ? 'hit' : ''} />)}</span>
+            <span className="me-boats">{mySeat.boats.filter((b) => b.alive).length} boats</span>
+          </div>
           {mustSurrender && surrender === null && !overlay && (
             <div className="surrender-banner" role="alert">
               <b>You lost the last call.</b> Tap one of your boats to give it up to the patrol, then bid or call.

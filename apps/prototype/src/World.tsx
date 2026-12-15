@@ -606,9 +606,11 @@ export default function World() {
             fleet.add(pool);
             const hulls = CLASS_INFO[b.cls as keyof typeof CLASS_INFO]?.hull ?? 0;
             const tag = hullTag(`${hulls} hull${hulls === 1 ? '' : 's'}`);
-            tag.position.copy(m.position).setY(0.85);
+            // the tag sits on the near side of the boat, so boats on the far row keep theirs on the board
+            tag.position.copy(m.position).setY(0.42);
+            tag.position.z += 0.34;
             tag.scale.set(1.0, 0.25, 1);
-            tag.userData = { follow: b.id, y: 0.85 };
+            tag.userData = { follow: b.id, y: 0.42, dz: 0.34 };
             fleet.add(tag);
             if (b.heat > 0) {
               const glow = new THREE.PointLight(C.heat, 1.4, 1.6);
@@ -1005,7 +1007,7 @@ export default function World() {
         const f = o.userData?.follow;
         if (f === undefined) return;
         const b = byId.get(f);
-        if (b) o.position.set(b.position.x, o.userData.y, b.position.z);
+        if (b) o.position.set(b.position.x, o.userData.y, b.position.z + (o.userData.dz ?? 0));
       });
       if (relayout) {
         // a boat now points another way: let shared cells re-seat their boats side by side
