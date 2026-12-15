@@ -10,10 +10,9 @@ boats.
 Built for the Zama Developer Program, Mainnet Season 5: Confidential Gaming. Everything here runs on Sepolia.
 
 **[▶ Play in the browser](https://cold-read-blockade.pages.dev)** (no wallet, gas is sponsored) ·
-**[Watch a finished Sepolia table](https://cold-read-blockade.pages.dev/?replay=0x05353EA7C138EEa63beccb8755ea8c362cE5EBAd)** ·
-**Pitch video: coming soon** ·
+**[Watch a finished Sepolia table](https://cold-read-blockade.pages.dev/?replay=0xe58bf18DdBff221A6C57c144a93E965823dFd398)** ·
+**[▶ Pitch video (3 min)](https://youtu.be/CqcSu8HV8dU)** ·
 [Contracts](#contracts-on-sepolia) · [Tables played](#tables-played-on-sepolia) · [Security](docs/security.md)
-<!-- PITCH: replace "Pitch video: coming soon" with the video link once it is uploaded -->
 
 ![The Fence gives a tell while he decides; your boats are lit, everything else is fog](docs/shot-table.jpg)
 
