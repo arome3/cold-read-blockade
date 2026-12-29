@@ -148,6 +148,9 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
     arenaNames(snap.players).then(setArena).catch(() => {});
   }, [playersKey]);
 
+  // House bots run on a paid Phala TDX machine; it is switched off, so the house is shown but closed.
+  const HOUSE_OPEN = false;
+
   const startHouse = () =>
     run('Opening a table on Sepolia…', async () => {
       const house = await houseRoster(4);
@@ -218,7 +221,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
       const mine = new SeatClient(table, wallet!, 'You');
       setBusy('Encrypting your boats…');
       await mine.join(FLEET, [0, 0, 0, 0], cells, [0, 1, 2, 3]);
-      add('You took seat 1. Share the link, or fill the empty seats with house bots.');
+      add(HOUSE_OPEN ? 'You took seat 1. Share the link, or fill the empty seats with house bots.' : 'You took seat 1. Share the link with your friends.');
       setMe(mine);
       setSnap(await mine.snapshot());
     });
@@ -457,7 +460,7 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
 
   const MODES = [
     { k: 'bots', idx: '01', t: 'Against bots', d: `${BOTS.map((b) => POLICIES[b].name).join(' and ')}, run from this tab.`, tag: 'Casual' },
-    { k: 'house', idx: '02', t: 'Against the house', d: 'Bots sealed in Intel TDX machines, attested on chain.', tag: 'TDX' },
+    { k: 'house', idx: '02', t: 'Against the house', d: HOUSE_OPEN ? 'Bots sealed in Intel TDX machines, attested on chain.' : 'Bots sealed in Intel TDX machines. Offline for now.', tag: HOUSE_OPEN ? 'TDX' : 'Offline' },
     { k: 'ranked', idx: '03', t: 'Ranked', d: 'Standard rules. Counts toward the daily ladder.', tag: 'Ladder' },
     { k: 'stakes', idx: '04', t: 'For stakes', d: 'Ante confidential cUSDT. Winner takes the pot.', tag: 'cUSDT' },
     { k: 'friends', idx: '05', t: 'With friends', d: 'Open a table and share the link.', tag: 'Invite' },
@@ -529,7 +532,8 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
                       <>
                         <p className="eyebrow">Briefing · Intel TDX</p>
                         <p className="lead">House bots play from sealed Intel TDX machines. Nobody, us included, can read their keys or their boats. The Arena verified each machine's Intel quote on chain before seating it.</p>
-                        <div className="row"><button className="btn gold" id="open-house" onClick={startHouse} disabled={!!busy || !ARENA}>{busy ? <><span className="spin" /> Summoning…</> : 'Summon two house bots →'}</button></div>
+                        {!HOUSE_OPEN && <p className="hint house-off">The house bots are offline for now. Play <button className="linkish" onClick={() => setMode('bots')}>Against bots</button> instead: same game, the bots play from your tab.</p>}
+                        <div className="row"><button className="btn gold" id="open-house" onClick={startHouse} disabled={!HOUSE_OPEN || !!busy || !ARENA}>{!HOUSE_OPEN ? 'Offline for now' : busy ? <><span className="spin" /> Summoning…</> : 'Summon two house bots →'}</button></div>
                       </>
                     )}
                     {mode === 'ranked' && (
@@ -605,9 +609,9 @@ export default function ChainTable({ onExit, onReplay }: { onExit: () => void; o
               ? <><span className="spin" /> Every seat is filled. Starting the table on Sepolia…</>
               : summonedAt
                 ? <><span className="spin" /> A house bot is on its way from its TDX machine. It takes about a minute to sit down; the game then starts by itself.</>
-                : 'No start button needed: the game starts by itself once every seat is filled. Share the link, or fill the empty seats with house bots.'}
+                : HOUSE_OPEN ? 'No start button needed: the game starts by itself once every seat is filled. Share the link, or fill the empty seats with house bots.' : 'No start button needed: the game starts by itself once every seat is filled. Share the link with your friends.'}
           </p>
-          <div className="row"><button className="btn gold small" id="fill-house" onClick={fillWithHouse} disabled={!!busy || !ARENA}>{busy ? <><span className="spin" /> Summoning…</> : 'Fill empty seats with house bots'}</button></div>
+          <div className="row"><button className="btn gold small" id="fill-house" onClick={fillWithHouse} disabled={!HOUSE_OPEN || !!busy || !ARENA} title={HOUSE_OPEN ? undefined : 'House bots are offline for now'}>{!HOUSE_OPEN ? 'House bots: offline for now' : busy ? <><span className="spin" /> Summoning…</> : 'Fill empty seats with house bots'}</button></div>
         </div>
       )}
 

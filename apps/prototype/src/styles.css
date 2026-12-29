@@ -1519,3 +1519,6 @@ table.board { position: static; inset: auto; z-index: auto; pointer-events: auto
 
 .disclaimer { display: inline-block; margin-top: 6px; text-transform: none; letter-spacing: 0.02em; opacity: 0.85; }
 .intro-foot { max-width: min(620px, 90vw); text-align: center; line-height: 1.7; }
+
+.house-off { margin: 0; }
+.linkish { background: none; border: 0; padding: 0; color: var(--brass-2); text-decoration: underline; cursor: pointer; font: inherit; }
